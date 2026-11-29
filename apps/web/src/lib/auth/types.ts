@@ -75,3 +75,9 @@ export class AuthApiError extends Error {
     this.name = "AuthApiError";
   }
 }
+
+export interface ResetPasswordPayload {
+  token: string;
+  password: string;
+  confirmPassword: string;
+}

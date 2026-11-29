@@ -7,6 +7,7 @@ import type {
   RefreshResponseData,
   RegisterPayload,
   RegisterResponseData,
+  ResetPasswordPayload,
 } from "./types";
 import { AuthApiError } from "./types";
 
@@ -109,5 +110,19 @@ export function meWithBackend(accessToken: string) {
     headers: {
       authorization: `Bearer ${accessToken}`,
     },
+  });
+}
+
+export function requestPasswordResetWithBackend(payload: { email: string }) {
+  return authFetch<{ message: string }>(backendAuthUrl("/forgot-password"), {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function resetPasswordWithBackend(payload: ResetPasswordPayload) {
+  return authFetch<{ message: string }>(backendAuthUrl("/reset-password"), {
+    method: "POST",
+    body: JSON.stringify(payload),
   });
 }
