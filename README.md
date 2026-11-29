@@ -10,6 +10,7 @@ A full-stack e-commerce platform built with TypeScript in an Nx monorepo. The pr
 - Registration, login, logout, session handling, and role-based access control
 - Product catalog with search, filters, sorting, pagination, and product details
 - Shopping cart, vouchers, checkout, and order flows
+- COD and opt-in simulated online payments with signed IPNs, retries, expiration, and reconciliation
 - Customer profile, address book, and order history
 - Admin dashboard and management interfaces
 - NestJS modules for authentication, products, categories, addresses, carts, vouchers, checkout, orders, and dashboard data
@@ -233,3 +234,7 @@ Implementation proposals, specifications, and archived changes are stored in `op
 ## License
 
 This project is licensed under the MIT License.
+
+## Demonstration payments
+
+Enable `PAYMENT_MOCK_ENABLED=true` on an isolated demo deployment and generate `PAYMENT_MOCK_SIGNING_SECRET` with `openssl rand -hex 32`. Checkout then offers the simulated gateway. It moves no money and uses no merchant credentials. [Payment architecture](docs/payments.md) · [Deployment](docs/deployment.md) · [Testing](docs/testing.md)

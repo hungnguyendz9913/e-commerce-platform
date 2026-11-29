@@ -64,3 +64,9 @@ Keep backups outside the VM and test restoration to a separate database.
 To update, pull a reviewed revision, rebuild and run the same Compose command.
 To roll back, deploy the previous revision only if the database migration is backward-compatible. Otherwise follow a reviewed restore or forward-fix plan. Use down without -v on a persistent deployment.
 Images retain workspace tooling for compatibility with the existing Nx configuration.
+
+## Demonstration payments
+
+The production Compose configuration defaults to COD. To enable the simulator on a demo or test stack, add `PAYMENT_MOCK_ENABLED=true` and a freshly generated `PAYMENT_MOCK_SIGNING_SECRET` to your deployment environment. Generate the secret with `openssl rand -hex 32` and configure the same value on each API instance. Use `PAYMENT_MOCK_TTL_SECONDS` to set the order payment deadline in seconds (5–3600, default 900).
+
+Run `prisma migrate deploy` as part of the existing startup sequence. The Compose migrate service applies the payment schema before the API starts. All mock UI actions use the same-origin storefront proxy. A demo decision is recorded by the API and sent through its signed IPN handler. Production payment configuration requires no external credentials. Use [the smoke stack](testing.md#browser-and-production-smoke) to exercise checkout with a disposable database.

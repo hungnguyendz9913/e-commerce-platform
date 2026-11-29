@@ -103,6 +103,8 @@ The actual deployed domain should be updated during deployment.
 | GET    | `/orders`                              | Customer       | UC-10, FR-ORDER-006                            |
 | GET    | `/orders/{orderId}`                    | Customer       | UC-10, FR-ORDER-007                            |
 | POST   | `/orders/{orderId}/cancel`             | Customer       | UC-10, order cancellation                      |
+| GET    | `/payments/methods`                    | Public         | Demo availability                      |
+| POST   | `/payments/mock/{paymentId}/outcome`   | Customer       | Demo outcome                           |
 | POST   | `/payments/create`                     | Customer       | UC-09, FR-PAY-001..003                         |
 | GET    | `/payments/{paymentId}/status`         | Customer       | UC-09, FR-PAY-006..007                         |
 | POST   | `/payments/webhook/{provider}`         | Gateway        | UC-17, FR-PAY-004..005                         |
@@ -976,7 +978,7 @@ Validates cart, delivery information, voucher, and selected payment method befor
     "country": "Vietnam"
   },
   "voucherCode": "SALE10",
-  "paymentMethod": "momo"
+  "paymentProvider": "MOCK"
 }
 ```
 
@@ -1021,7 +1023,7 @@ Creates an order from the current cart and begins payment if required.
     "country": "Vietnam"
   },
   "voucherCode": "SALE10",
-  "paymentMethod": "momo"
+  "paymentProvider": "MOCK"
 }
 ```
 
@@ -1041,7 +1043,7 @@ Creates an order from the current cart and begins payment if required.
       "id": "pay_123",
       "provider": "momo",
       "status": "pending",
-      "paymentUrl": "https://payment.example.com/session/abc"
+      "paymentUrl": "/payment/mock/00000000-0000-4000-8000-000000000001"
     }
   }
 }
@@ -1214,68 +1216,21 @@ Requests cancellation for an eligible customer order.
 
 # 12. Payment APIs
 
-## 12.1 Create Payment
+Customer payment endpoints require the customer role and ownership of the order.
 
-### `POST /payments/create`
+| Endpoint | Access | Behavior |
+| --- | --- | --- |
+| `GET /payments/methods` | Public | Returns the `mockEnabled` feature flag. |
+| `POST /payments/create` | Customer | Accepts `{ "orderId": "<UUID>" }`. Returns `{ payment, paymentUrl }` for the active attempt or starts a retry on an eligible order. |
+| `GET /payments/{paymentId}/status` | Customer | Returns the persisted attempt and order payment statuses. |
+| `POST /payments/mock/{paymentId}/outcome` | Customer in demo mode | Accepts an `outcome` of `SUCCEEDED`, `FAILED`, `CANCELED`, or `EXPIRED`. Persists a simulator decision and dispatches a signed IPN. Returns the resulting status. |
+| `POST /payments/webhook/mock` | Signed provider in demo mode | Returns `{ result: "processed" }`, `{ result: "duplicate" }`, or `{ result: "ignored" }`. |
 
-Creates a payment request for an existing order.
+Status fields include `id`, `orderId`, `orderNumber`, `status`, `orderPaymentStatus`, `provider`, `amount` (decimal string), `currency`, `expiresAt`, `paymentUrl`, and `canRetry`. Current status values are uppercase. The customer order-detail response includes the latest payment ID, provider, and status. The administrator order-detail response includes attempts, provider and transaction references, status history, and recent webhook processing results.
 
-**Access:** Customer
+The API returns 404 for another customer's attempt or disabled demo routes. Checkout rejects simulated payment with 422 when disabled. Webhooks return 401 for stale or invalid signatures, 400 for malformed or mismatched events, and 409 for an event ID reused for a different event. Ineligible retries return 422.
 
-### Request Body
-
-```json
-{
-  "orderId": "ord_123",
-  "provider": "momo",
-  "method": "wallet"
-}
-```
-
-### Success Response `201 Created`
-
-```json
-{
-  "data": {
-    "id": "pay_123",
-    "orderId": "ord_123",
-    "provider": "momo",
-    "method": "wallet",
-    "status": "pending",
-    "amount": 930000,
-    "currency": "VND",
-    "paymentUrl": "https://payment.example.com/session/abc"
-  }
-}
-```
-
----
-
-## 12.2 Get Payment Status
-
-### `GET /payments/{paymentId}/status`
-
-Returns payment status for an authenticated customer's payment.
-
-**Access:** Customer
-
-### Success Response `200 OK`
-
-```json
-{
-  "data": {
-    "id": "pay_123",
-    "orderId": "ord_123",
-    "status": "succeeded",
-    "provider": "momo",
-    "amount": 930000,
-    "currency": "VND",
-    "updatedAt": "2026-06-08T10:05:00.000Z"
-  }
-}
-```
-
----
+See [Payment architecture](payments.md) for the status and reservation rules.
 
 # 13. Admin APIs
 
@@ -1788,49 +1743,22 @@ Returns revenue metrics.
 
 ## 14.1 Payment Webhook
 
-### `POST /payments/webhook/{provider}`
+### `POST /payments/webhook/mock`
 
-Receives payment gateway webhook events.
-
-**Access:** Gateway signature verification required
-
-### Path Parameters
-
-| Name     | Type   | Description                                               |
-| :------- | :----- | :-------------------------------------------------------- |
-| provider | string | Payment provider, such as stripe, paypal, vnpay, or momo. |
-
-### Headers
-
-| Header                |  Required   | Description                               |
-| :-------------------- | :---------: | :---------------------------------------- |
-| `x-payment-signature` |     Yes     | Gateway-specific signature header.        |
-| `x-payment-event-id`  | Recommended | Gateway event identifier for idempotency. |
-
-### Request Body
-
-The request body depends on the selected payment gateway. The raw payload must be preserved for verification and audit.
-
-### Success Response `200 OK`
+The `x-payment-timestamp` header contains a UNIX timestamp in seconds. The `x-payment-signature` header contains the hex HMAC-SHA256 of `timestamp + "." + rawBody` using the API-only hex secret decoded to bytes. The signature window is five minutes.
 
 ```json
 {
-  "data": {
-    "received": true,
-    "processed": true
-  }
+  "id": "mock_event_51fdead0",
+  "reference": "mock_99727820",
+  "amount": "210000.00",
+  "currency": "VND",
+  "outcome": "SUCCEEDED",
+  "occurredAt": "2026-11-29T16:30:00.000Z"
 }
 ```
 
-### Error Responses
-
-| Status | Code             | Description                                                  |
-| :----: | :--------------- | :----------------------------------------------------------- |
-|  400   | VALIDATION_ERROR | Malformed webhook payload.                                   |
-|  401   | UNAUTHENTICATED  | Invalid webhook signature.                                   |
-|  409   | CONFLICT         | Duplicate event if implementation chooses conflict response. |
-
----
+A retry uses the same event ID and payload. A fresh timestamp and signature can renew delivery after the signature window. The API updates the receipt and commerce state in the same database transaction.
 
 # 15. DTO Reference
 
@@ -1954,7 +1882,7 @@ export interface DeliveryInfoDto {
 export interface CheckoutRequestDto {
   deliveryInfo: DeliveryInfoDto;
   voucherCode?: string | null;
-  paymentMethod: 'card' | 'wallet' | 'bank_transfer' | 'cod' | 'momo' | 'vnpay' | 'paypal' | 'stripe';
+  paymentProvider: 'COD' | 'MOCK' | 'MOMO' | 'VNPAY';
 }
 
 export interface CheckoutSummaryDto {
@@ -2096,13 +2024,12 @@ export interface RevenueMetricsDto {
 
 ## 17.2 Payment Status Transition Rules
 
-| From      | Allowed To                  |
-| :-------- | :-------------------------- |
-| pending   | succeeded, failed, canceled |
-| succeeded | refunded                    |
-| failed    | pending if retry is allowed |
-| canceled  | pending if retry is allowed |
-| refunded  | None                        |
+| From | To |
+| --- | --- |
+| `PENDING` | `PROCESSING`, `SUCCEEDED`, `FAILED`, `CANCELED`, `EXPIRED` |
+| `PROCESSING` | `SUCCEEDED`, `FAILED`, `CANCELED`, `EXPIRED` |
+| Terminal attempt | No further transitions. An eligible retry creates a new attempt. |
+
 
 ## 17.3 Enum Reference
 

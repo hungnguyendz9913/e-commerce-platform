@@ -83,6 +83,8 @@ erDiagram
     ORDERS ||--o{ PAYMENTS : has
     PAYMENTS ||--o{ PAYMENT_TRANSACTIONS : contains
     PAYMENTS ||--o{ PAYMENT_WEBHOOK_EVENTS : receives
+    PAYMENTS ||--o{ PAYMENT_STATUS_HISTORIES : tracks
+    PAYMENTS ||--o| MOCK_PAYMENT_SESSIONS : simulates
 
     USERS {
         uuid id PK
@@ -253,6 +255,7 @@ erDiagram
         string order_number UK
         enum status
         enum payment_status
+        datetime payment_deadline
         decimal subtotal_amount
         decimal discount_amount
         decimal shipping_fee
@@ -296,8 +299,25 @@ erDiagram
         decimal amount
         string currency
         string external_payment_id
+        int attempt
+        datetime expires_at
         datetime created_at
         datetime updated_at
+    }
+
+    PAYMENT_STATUS_HISTORIES {
+        uuid id PK
+        uuid payment_id FK
+        enum from_status
+        enum to_status
+        string reason
+        datetime created_at
+    }
+
+    MOCK_PAYMENT_SESSIONS {
+        uuid payment_id PK, FK
+        enum outcome
+        datetime decided_at
     }
 
     PAYMENT_TRANSACTIONS {
@@ -592,7 +612,7 @@ Stores order headers and delivery snapshot.
 | voucher_id       | uuid     | Nullable, FK vouchers.id | Applied voucher.                                             |
 | order_number     | varchar  | Unique, not null         | Human-readable order number.                                 |
 | status           | enum     | Not null                 | pending, processing, shipped, delivered, canceled, refunded. |
-| payment_status   | enum     | Not null                 | pending, succeeded, failed, canceled, refunded.              |
+| payment_status   | enum     | Not null                 | pending, processing, succeeded, failed, canceled, expired, refunded.              |
 | subtotal_amount  | decimal  | Not null                 | Sum of item totals before discount.                          |
 | discount_amount  | decimal  | Not null                 | Applied discount.                                            |
 | shipping_fee     | decimal  | Not null                 | Shipping fee.                                                |
@@ -636,7 +656,9 @@ Stores order status changes.
 
 ## 4.20 `payments`
 
-Stores payment records for orders.
+Stores individual payment attempts. The order holds a shared `payment_deadline` for mock payment retries. Each mock attempt has an `attempt` number and an `expires_at` timestamp. A unique constraint covers `(order_id, attempt)`, and `(provider, external_payment_id)` identifies a provider reference. A PostgreSQL partial unique index allows one pending or processing mock attempt per order. A trigger prevents changes to a mock attempt's amount, currency, reference, order, and other immutable terms.
+
+`payment_status_histories` records each attempt transition. `mock_payment_sessions` stores the provider's independent terminal outcome and decision time for reconciliation. `voucher_redemptions.released_at` preserves audit history while removing a released reservation from voucher usage limits.
 
 | Column              | Type     | Constraint   | Description                                     |
 | :------------------ | :------- | :----------- | :---------------------------------------------- |
@@ -644,7 +666,7 @@ Stores payment records for orders.
 | order_id            | uuid     | FK orders.id | Related order.                                  |
 | provider            | enum     | Not null     | stripe, paypal, vnpay, momo, cod.               |
 | method              | enum     | Not null     | card, wallet, bank_transfer, cod.               |
-| status              | enum     | Not null     | pending, succeeded, failed, canceled, refunded. |
+| status              | enum     | Not null     | pending, processing, succeeded, failed, canceled, expired, refunded. |
 | amount              | decimal  | Not null     | Payment amount.                                 |
 | currency            | varchar  | Not null     | Currency code, such as VND or USD.              |
 | external_payment_id | varchar  | Nullable     | Gateway payment reference.                      |

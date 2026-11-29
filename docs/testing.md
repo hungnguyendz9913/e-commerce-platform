@@ -44,6 +44,7 @@ export COMPOSE_PROJECT_NAME=shopvn-browser-test
 export POSTGRES_USER=shopvn POSTGRES_DB=shopvn_browser_test
 export POSTGRES_PASSWORD=shopvn-test-only JWT_SECRET=shopvn-local-browser-fixture-signing-key
 export COMPOSE_PROFILES=tls BASE_URL=https://localhost
+export PAYMENT_MOCK_SIGNING_SECRET="$(openssl rand -hex 32)"
 
 npx playwright install --with-deps chromium firefox webkit
 docker compose up -d --build --wait --wait-timeout 180
@@ -107,9 +108,9 @@ The production Compose CI benchmark also completed 204 requests with zero HTTP f
 | SRS 3.3 and 3.7, products, inventory | Catalog search, filters, page order, stock, admin product CRUD and inventory movements |
 | SRS 3.4–3.5, cart, checkout, vouchers | Cart mutations and failures, price changes, COD, totals, immutable item snapshots, delivery and voucher validation, limits and rollback |
 | SRS 3.6, orders, admin | History, detail, ownership, valid and invalid status changes, cancellation and inventory restoration |
-| Implemented portion of SRS 3.8 | COD and pending MoMo and VNPay checkout records, placeholder redirect URLs, consistent order and payment amounts |
+| SRS 3.8, demo payments | COD, simulated gateway outcomes, signed webhooks, retries, deadlines, checkout reservation release and admin/customer payment status |
 
-Provider adapters, live payment success or failure processing, signed webhooks, and callback idempotency require a payment implementation. The repository currently only persists pending online payment records. Duplicate cancellation is verified through the real order and inventory transaction.
+The PostgreSQL payment tests verify exact amount and currency validation, event deduplication, a cancellation race, timeout and late callbacks, retry contention, lost delivery recovery, and rollback after a deliberate charge-write failure. The browser suite exercises checkout and the signed mock gateway on Chromium, Firefox, and WebKit as part of the isolated production Compose job. The simulator performs no financial transactions.
 
 ## Reports and troubleshooting
 
