@@ -50,6 +50,9 @@ test-output
 
 # Environment Variables
 .env
+.env.*
+!.env.example
+!deploy/.env.production.example
 
 # Ignore Prisma generated files
 libs/infrastructure/database/src/generated/
