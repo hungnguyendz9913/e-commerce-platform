@@ -1,0 +1,22 @@
+## 1. Explore and Specify
+
+- [x] 1.1 Audit main against specifications, prior changes, test inventory, and deployment CI. Record executed counts and coverage before selecting gates.
+- [x] 1.2 Validate and review the proposal, design, spec delta, and task checklist before implementation.
+
+## 2. Apply
+
+- [ ] 2.1 Implement schema migration, database guard, and reusable account, catalog, voucher, and cart fixtures.
+- [ ] 2.2 Exercise real API business behavior, including persisted totals, immutable snapshots, and pending online payment records.
+- [ ] 2.3 Verify access policies and session lifecycle, parallel last-stock, same-cart, last-voucher, inventory-adjustment, and duplicate-cancellation cases.
+- [ ] 2.4 Verify real database retry and rollback after order or later write failures, including voucher redemption.
+- [ ] 2.5 Exercise customer and administrator browser journeys against the real stack and preserve responsive and access assertions.
+- [ ] 2.6 Wire contract, integration, browser, smoke, coverage, and benchmark checks into CI with diagnostic artifacts and cleanup.
+- [ ] 2.7 Document local commands, coverage, requirements traceability, supported payment behavior, and troubleshooting. Record any production fixes in this change.
+
+## 3. Verify and Archive
+
+- [ ] 3.1 Run lint, typecheck, builds, Jest, HTTP contracts, database integration, and browser suites.
+- [ ] 3.2 Repeat contention scenarios and verify committed database invariants.
+- [ ] 3.3 Verify production Compose with smoke and browser tests, and record k6 results after functional checks.
+- [ ] 3.4 Publish a feature branch and PR, verify GitHub Actions, and address failures.
+- [ ] 3.5 Review implementation against the change, validate OpenSpec, and archive after acceptance criteria are satisfied.
