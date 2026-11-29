@@ -11,6 +11,8 @@ export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
 
 export const PaymentStatus = {
   PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  EXPIRED: 'EXPIRED',
   SUCCEEDED: 'SUCCEEDED',
   FAILED: 'FAILED',
   CANCELED: 'CANCELED',
