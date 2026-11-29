@@ -277,7 +277,7 @@ test('retains reservations through failures and makes simultaneous retry idempot
   const retries = await Promise.all(
     Array.from({ length: 3 }, () =>
       customer.api.post('/api/payments/create', {
-        data: { orderId: order.id },
+        data: { orderId: order.id, retryOf: payment.id },
       }),
     ),
   );
@@ -300,7 +300,24 @@ test('retains reservations through failures and makes simultaneous retry idempot
   expect(await (await send(guest, eventFor(payment))).json()).toEqual({
     result: 'ignored',
   });
-  expect(await (await send(guest, eventFor(next))).json()).toEqual({
+  expect(
+    await (await send(guest, eventFor(next, { outcome: 'FAILED' }))).json(),
+  ).toEqual({
+    result: 'processed',
+  });
+  await expectStatus(
+    await customer.api.post('/api/payments/create', {
+      data: { orderId: order.id, retryOf: payment.id },
+    }),
+    409,
+  );
+  expect(await db.payment.count({ where: { orderId: order.id } })).toBe(2);
+  const third = await customer.api.post('/api/payments/create', {
+    data: { orderId: order.id, retryOf: next.id },
+  });
+  await expectStatus(third, 201);
+  const { payment: current } = await third.json();
+  expect(await (await send(guest, eventFor(current))).json()).toEqual({
     result: 'processed',
   });
   expect(

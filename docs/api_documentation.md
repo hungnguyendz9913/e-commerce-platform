@@ -1221,14 +1221,14 @@ Customer payment endpoints require the customer role and ownership of the order.
 | Endpoint | Access | Behavior |
 | --- | --- | --- |
 | `GET /payments/methods` | Public | Returns the `mockEnabled` feature flag. |
-| `POST /payments/create` | Customer | Accepts `{ "orderId": "<UUID>" }`. Returns `{ payment, paymentUrl }` for the active attempt or starts a retry on an eligible order. |
+| `POST /payments/create` | Customer | Accepts `{ "orderId": "<UUID>" }`. Returns `{ payment, paymentUrl }` for the active attempt. To start a retry, include `retryOf` with the ID of the most recent failed or canceled attempt. |
 | `GET /payments/{paymentId}/status` | Customer | Returns the persisted attempt and order payment statuses. |
 | `POST /payments/mock/{paymentId}/outcome` | Customer in demo mode | Accepts an `outcome` of `SUCCEEDED`, `FAILED`, `CANCELED`, or `EXPIRED`. Persists a simulator decision and dispatches a signed IPN. Returns the resulting status. |
 | `POST /payments/webhook/mock` | Signed provider in demo mode | Returns `{ result: "processed" }`, `{ result: "duplicate" }`, or `{ result: "ignored" }`. |
 
 Status fields include `id`, `orderId`, `orderNumber`, `status`, `orderPaymentStatus`, `provider`, `amount` (decimal string), `currency`, `expiresAt`, `paymentUrl`, and `canRetry`. Current status values are uppercase. The customer order-detail response includes the latest payment ID, provider, and status. The administrator order-detail response includes attempts, provider and transaction references, status history, and recent webhook processing results.
 
-The API returns 404 for another customer's attempt or disabled demo routes. Checkout rejects simulated payment with 422 when disabled. Webhooks return 401 for stale or invalid signatures, 400 for malformed or mismatched events, and 409 for an event ID reused for a different event. Ineligible retries return 422.
+The API returns 404 for another customer's attempt or disabled demo routes. Checkout rejects simulated payment with 422 when disabled. Webhooks return 401 for stale or invalid signatures, 400 for malformed or mismatched events, and 409 for an event ID reused for a different event. Ineligible retries return 422. A stale `retryOf` for an order without an active attempt returns 409.
 
 See [Payment architecture](payments.md) for the status and reservation rules.
 

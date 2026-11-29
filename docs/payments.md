@@ -50,7 +50,7 @@ The worker polls every five seconds. It reads provider outcomes recorded indepen
 | --- | --- |
 | Success and order cancellation | The first committed operation wins. A later success is audited when cancellation wins. A later cancellation is rejected when success wins. |
 | Success and expiration | A recorded success before the deadline can settle an open order through reconciliation. An already expired order remains closed. A success timestamped after its attempt deadline is ignored. |
-| Concurrent initiations or retries | Calls share the order lock and return the same active attempt. |
+| Concurrent initiations or retries | Calls share the order lock and return the same active attempt. A stale retry request cannot open a new attempt after a later attempt has finished. |
 | Duplicate and out-of-order callbacks | An exact duplicate gets an idempotent response. Other valid events targeting a terminal attempt are recorded as ignored. |
 | Retry and a late event from an earlier attempt | The earlier attempt stays terminal. Its callback cannot modify the newer attempt or its order status. |
 | Multiple workers | Each worker rechecks the order and receipt under the same database lock. Lost deliveries or rolled-back writes can be retried by a later tick. |

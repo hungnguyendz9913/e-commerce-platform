@@ -119,7 +119,7 @@ export default function PaymentSessionClient({
     try {
       const result = await commerceFetch<{ paymentUrl: string }>("/api/payments/create", {
         method: "POST",
-        body: JSON.stringify({ orderId: payment.orderId }),
+        body: JSON.stringify({ orderId: payment.orderId, retryOf: payment.id }),
       });
       router.push(result.paymentUrl);
     } catch (error) {

@@ -35,6 +35,7 @@ export class OrderRepository {
         createdAt: true,
         updatedAt: true,
         payments: {
+          where: { provider: { not: 'COD' } },
           orderBy: [
             { attempt: { sort: 'desc', nulls: 'last' } },
             { createdAt: 'desc' },

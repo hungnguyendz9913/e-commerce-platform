@@ -12,7 +12,7 @@ import {
   UseGuards,
   type RawBodyRequest,
 } from '@nestjs/common';
-import { IsIn, IsUUID } from 'class-validator';
+import { IsIn, IsOptional, IsUUID } from 'class-validator';
 import {
   type AuthenticatedUser,
   CurrentUser,
@@ -28,6 +28,10 @@ import { PaymentService } from './payment.service';
 class CreatePaymentDto {
   @IsUUID()
   orderId!: string;
+
+  @IsOptional()
+  @IsUUID()
+  retryOf?: string;
 }
 
 class SimulatePaymentDto {
@@ -54,7 +58,7 @@ export class PaymentController {
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: CreatePaymentDto,
   ) {
-    return this.payments.create(user.userId, dto.orderId);
+    return this.payments.create(user.userId, dto.orderId, dto.retryOf);
   }
 
   @Get(':id/status')

@@ -54,11 +54,15 @@ export class PaymentService {
         enabled && isOpen && isActivePayment(payment.status)
           ? this.mock.redirectUrl(payment)
           : null,
-      canRetry: enabled && isOpen && isRetryablePayment(payment.status),
+      canRetry:
+        enabled &&
+        isOpen &&
+        isRetryablePayment(payment.status) &&
+        order.payments[0]?.id === payment.id,
     };
   }
 
-  async create(userId: string, orderId: string) {
+  async create(userId: string, orderId: string, retryOf?: string) {
     this.mock.assertEnabled();
     return this.transactions.run(async (tx) => {
       await lockPaymentOrder(tx, orderId);
@@ -87,6 +91,15 @@ export class PaymentService {
         throw new UnprocessableEntityException(
           'This payment cannot be retried',
         );
+      }
+
+      if (!retryOf) {
+        throw new UnprocessableEntityException(
+          'Retry requires the previous payment ID',
+        );
+      }
+      if (retryOf !== previous.id) {
+        throw new ConflictException('The payment attempt has already changed');
       }
 
       const result = await this.attempts.create(
@@ -299,7 +312,18 @@ export class PaymentService {
   private async findOwnedPayment(userId: string, paymentId: string) {
     const payment = await this.database.payment.findFirst({
       where: { id: paymentId, order: { userId } },
-      include: { order: true },
+      include: {
+        order: {
+          include: {
+            payments: {
+              where: { provider: 'MOCK' },
+              orderBy: { attempt: 'desc' },
+              take: 1,
+              select: { id: true },
+            },
+          },
+        },
+      },
     });
     if (!payment) throw new NotFoundException('Payment not found');
     return payment;

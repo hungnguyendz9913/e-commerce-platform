@@ -24,6 +24,7 @@ function fixture() {
     paymentDeadline: deadline,
     totalAmount: 50000,
     items: [],
+    payments: [{ id: 'payment' }],
   };
   const payment = {
     id: 'payment',
@@ -82,13 +83,11 @@ function fixture() {
     recordOutcome: jest.fn().mockResolvedValue(event),
     queryStatus: jest.fn().mockResolvedValue(event),
     expireSession: jest.fn(),
-    signedEvent: jest
-      .fn()
-      .mockReturnValue({
-        body: Buffer.from('{}'),
-        signature: 'signature',
-        timestamp: 'timestamp',
-      }),
+    signedEvent: jest.fn().mockReturnValue({
+      body: Buffer.from('{}'),
+      signature: 'signature',
+      timestamp: 'timestamp',
+    }),
   };
   const inventory = { restoreStockForCanceledOrder: jest.fn() };
   const transactions = { run: jest.fn((callback) => callback(tx)) };
@@ -133,7 +132,7 @@ it('creates a new numbered attempt only for a retryable payment within the order
     paymentUrl: null,
     canRetry: true,
   });
-  await service.create('owner', order.id);
+  await service.create('owner', order.id, payment.id);
   expect(tx.payment.create).toHaveBeenCalledWith(
     expect.objectContaining({
       data: expect.objectContaining({
