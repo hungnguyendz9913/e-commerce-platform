@@ -212,6 +212,10 @@ Use the Nx dependency graph when working across applications and shared librarie
 npm run graph
 ```
 
+## Production Docker deployment
+
+Use the separate `compose.production.yml` stack to run the web application, API, PostgreSQL and Prisma migrations. See [deployment instructions](docs/deployment.md) for local smoke tests, optional HTTPS, and cloud VM setup. The existing `docker-compose.yml` remains the local development database stack.
+
 ## Project documentation
 
 More detailed project documents are available in `docs/`:
