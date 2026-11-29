@@ -35,6 +35,9 @@ services:
     environment:
       <<: *db-env
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      PAYMENT_MOCK_ENABLED: ${PAYMENT_MOCK_ENABLED:-false}
+      PAYMENT_MOCK_SIGNING_SECRET: ${PAYMENT_MOCK_SIGNING_SECRET:-}
+      PAYMENT_MOCK_TTL_SECONDS: ${PAYMENT_MOCK_TTL_SECONDS:-900}
       PASSWORD_RESET_URL: ${SHOPVN_PUBLIC_URL:-http://localhost:3000}/reset-password
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-}

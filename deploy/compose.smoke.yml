@@ -1,6 +1,7 @@
 services:
   api:
     environment:
+      PAYMENT_MOCK_ENABLED: 'true'
       SMTP_HOST: mailpit
       SMTP_PORT: '1025'
       SMTP_SECURITY: none
