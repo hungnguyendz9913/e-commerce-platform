@@ -35,6 +35,12 @@ The web app SHALL provide product management screens backed by existing admin pr
 - **THEN** the web server forwards the admin session to the configured API origin
 - **AND** the list renders the returned products.
 
+#### Scenario: An unrelated product edit preserves concurrent stock changes
+
+- **GIVEN** an admin opens a product editor and stock changes before the form is saved
+- **WHEN** the admin saves fields other than stock or reserved quantity
+- **THEN** the update preserves the inventory values currently stored by the backend.
+
 ### Requirement: Admin order management frontend
 The web app SHALL provide admin order list, order detail, and status update UI backed by existing admin order contracts.
 

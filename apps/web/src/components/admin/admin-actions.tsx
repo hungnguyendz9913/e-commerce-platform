@@ -88,6 +88,12 @@ export function ProductFormButton({
     try {
       const imageUrl = String(formData.get("imageUrl") ?? "").trim();
       const imageChanged = !product || imageUrl !== (product.imageUrl ?? "");
+      const stockQuantity = Number(formData.get("stockQuantity") ?? 0);
+      const reservedQuantity = Number(formData.get("reservedQuantity") ?? 0);
+      const inventory = {
+        ...(stockQuantity !== product?.inventory.stockQuantity && { stockQuantity }),
+        ...(reservedQuantity !== product?.inventory.reservedQuantity && { reservedQuantity }),
+      };
       const payload = {
         sku: String(formData.get("sku") ?? "").trim(),
         name: String(formData.get("name") ?? "").trim(),
@@ -100,10 +106,7 @@ export function ProductFormButton({
         ...(imageChanged && {
           images: imageUrl ? [{ imageUrl, sortOrder: 0 }] : [],
         }),
-        inventory: {
-          stockQuantity: Number(formData.get("stockQuantity") ?? 0),
-          reservedQuantity: Number(formData.get("reservedQuantity") ?? 0),
-        },
+        ...(Object.keys(inventory).length > 0 && { inventory }),
       };
 
       if (!payload.sku || !payload.name || !payload.slug || !payload.categoryId) {
