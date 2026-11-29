@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 import { nxE2EPreset } from '@nx/playwright/preset';
 import { register } from '@swc-node/register/register';
-import ts from 'typescript';
+import * as ts from 'typescript';
 
 register({
   target: ts.ScriptTarget.ES2022,
