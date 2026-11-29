@@ -132,7 +132,7 @@ for (const scenario of [
     retry: false,
   },
 ]) {
-  test(scenario.title, async ({ page, product }) => {
+  test(`shows ${scenario.title}`, async ({ page, product }) => {
     await openCheckout(page, product.id);
     await page.getByRole('button', { name: scenario.button }).click();
     await expect(
