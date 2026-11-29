@@ -86,7 +86,7 @@ export default async function AdminOrderDetailPage({
             <OrderStatusForm key={order.status} orderId={order.id} currentStatus={order.status} />
           </AdminPanel>
           <AdminPanel className="grid gap-3 p-4">
-            <h3 className="font-bold">Thanh toán</h3>
+            <h3 id="payments" className="font-bold">Thanh toán</h3>
             <div><AdminStatusBadge status={adminStatus.payment(order.paymentStatus)} /></div>
             <dl className="grid gap-2 text-sm">
               <Detail label="Tạm tính" value={formatVnd(order.subtotalAmount)} />
