@@ -213,6 +213,28 @@ export function normalizeAdminOrderDetail(value: unknown): AdminOrderDetail {
       return {
         id: asString(payment["id"]),
         provider: asString(payment["provider"]),
+        attempt: asNumber(payment["attempt"]) || undefined,
+        externalPaymentId: asString(payment["externalPaymentId"]) || undefined,
+        transactionReferences: asAdminArray(payment["transactions"]).map((transaction) =>
+          asString(asRecord(transaction)["externalTransactionId"])).filter(Boolean),
+        history: asAdminArray(payment["history"]).map((entry) => {
+          const history = asRecord(entry);
+          return {
+            id: asString(history["id"]),
+            fromStatus: asString(history["fromStatus"]),
+            toStatus: asString(history["toStatus"]),
+            reason: asString(history["reason"]),
+            createdAt: asDateString(history["createdAt"]),
+          };
+        }),
+        events: asAdminArray(payment["webhookEvents"]).map((entry) => {
+          const event = asRecord(entry);
+          return {
+            id: asString(event["id"]),
+            eventType: asString(event["eventType"]),
+            processingStatus: asString(event["processingStatus"]),
+          };
+        }),
         method: asString(payment["method"]) || undefined,
         status: asString(payment["status"]),
         amount: asNumber(payment["amount"]),

@@ -198,6 +198,11 @@ export type AdminReportRow = {
 
 export type AdminPayment = {
   id: string;
+  attempt?: number;
+  externalPaymentId?: string;
+  transactionReferences: string[];
+  history: { id: string; fromStatus: string; toStatus: string; reason: string; createdAt?: string }[];
+  events: { id: string; eventType: string; processingStatus: string }[];
   provider: string;
   method?: string;
   amount: number;

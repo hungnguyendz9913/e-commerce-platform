@@ -118,6 +118,7 @@ export function normalizeCustomerOrderDetail(value: unknown): CustomerOrderDetai
 
   return {
     ...summary,
+    paymentId: asString(asRecord(asArray(source["payments"])[0])["id"]) || undefined,
     recipientName: asString(source["recipientName"], "Người nhận"),
     recipientPhone: asString(source["recipientPhone"]),
     shippingAddress: asString(source["shippingAddress"]),

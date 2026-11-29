@@ -79,7 +79,7 @@ export default function OrderDetailClient({ orderId }: { orderId: string }) {
     return <AccountError message="Không tìm thấy đơn hàng hoặc bạn không có quyền truy cập." />;
   }
 
-  const canCancel = isCancelableOrderStatus(order.status);
+  const canCancel = isCancelableOrderStatus(order.status) && !(order.paymentId && order.paymentStatus === "SUCCEEDED");
 
   return (
     <div className="space-y-6">
@@ -97,6 +97,13 @@ export default function OrderDetailClient({ orderId }: { orderId: string }) {
             <PaymentStatusBadge status={order.paymentStatus} />
           </div>
         </div>
+
+        {order.paymentId && (
+          <Link className="mt-4 mr-3 inline-block text-sm font-bold text-blue-700 hover:underline"
+            href={`/payment-result?paymentId=${encodeURIComponent(order.paymentId)}`}>
+            Xem thanh toán
+          </Link>
+        )}
 
         {canCancel ? (
           <button

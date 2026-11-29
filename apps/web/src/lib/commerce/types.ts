@@ -64,9 +64,9 @@ export type DeliveryInfoPayload = {
   shippingAddress: string;
 };
 
-export type CheckoutPaymentProvider = "COD" | "MOMO" | "VNPAY";
+export type CheckoutPaymentProvider = "COD" | "MOCK";
 
-export const CHECKOUT_PAYMENT_PROVIDERS = ["COD", "MOMO", "VNPAY"] as const;
+export const CHECKOUT_PAYMENT_PROVIDERS = ["COD", "MOCK"] as const;
 
 export type CheckoutSummary = {
   items: Array<{
@@ -98,15 +98,4 @@ export type CheckoutResult = {
   paymentStatus?: string;
   paymentUrl?: string;
   raw: unknown;
-};
-
-export type PaymentResultStatus = "success" | "failed" | "canceled" | "pending";
-
-export type PaymentResultView = {
-  status: PaymentResultStatus;
-  title: string;
-  message: string;
-  orderReference?: string;
-  paymentProvider?: string;
-  retryHref: string;
 };

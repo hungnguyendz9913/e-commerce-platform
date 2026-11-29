@@ -96,10 +96,29 @@ export default async function AdminOrderDetailPage({
               <Detail label="Tổng cộng" value={formatVnd(order.totalAmount)} />
             </dl>
             {order.payments.map((payment) => (
-              <div key={payment.id} className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-sm">
-                <span>{payment.provider}</span>
-                <span>{formatVnd(payment.amount)}</span>
-                <AdminStatusBadge status={adminStatus.payment(payment.status)} />
+              <div key={payment.id} className="grid gap-2 border-t border-slate-100 pt-3 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span>{payment.provider}{payment.attempt ? ` · Lần ${payment.attempt}` : ""}</span>
+                  <span>{formatVnd(payment.amount)}</span>
+                  <AdminStatusBadge status={adminStatus.payment(payment.status)} />
+                </div>
+                {payment.externalPaymentId && <p className="break-all text-slate-600">Mã phiên {payment.externalPaymentId}</p>}
+                {payment.transactionReferences.map((reference) => (
+                  <p key={reference} className="break-all text-slate-600">Mã giao dịch {reference}</p>
+                ))}
+                {!!payment.history.length && (
+                  <ul className="space-y-1 text-slate-600" aria-label="Lịch sử thanh toán">
+                    {payment.history.map((entry) => (
+                      <li key={entry.id}>
+                        {entry.fromStatus ? `${adminStatus.payment(entry.fromStatus).label} → ` : ""}
+                        {adminStatus.payment(entry.toStatus).label} · {formatCustomerDate(entry.createdAt)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {payment.events.filter((event) => event.processingStatus === "IGNORED").map((event) => (
+                  <p key={event.id} className="text-slate-600">Sự kiện đã bỏ qua · {adminStatus.payment(event.eventType).label}</p>
+                ))}
               </div>
             ))}
           </AdminPanel>

@@ -11,7 +11,8 @@ export function requiredRoleForPath(pathname: string): ProtectedRole | null {
     pathname.startsWith("/customer") ||
     pathname.startsWith("/cart") ||
     pathname.startsWith("/checkout") ||
-    pathname.startsWith("/payment-result")
+    pathname.startsWith("/payment-result") ||
+    pathname.startsWith("/payment/mock/")
   ) {
     return "customer";
   }

@@ -49,6 +49,8 @@ export type CustomerOrderStatus = (typeof CUSTOMER_ORDER_STATUSES)[number];
 
 export const CUSTOMER_PAYMENT_STATUSES = [
   "PENDING",
+  "PROCESSING",
+  "EXPIRED",
   "SUCCEEDED",
   "FAILED",
   "CANCELED",
@@ -83,6 +85,7 @@ export type CustomerOrderSummary = {
 };
 
 export type CustomerOrderDetail = CustomerOrderSummary & {
+  paymentId?: string;
   recipientName: string;
   recipientPhone: string;
   shippingAddress: string;
