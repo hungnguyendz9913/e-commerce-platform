@@ -12,7 +12,7 @@ The suite runs as `npm run test:integration` using `SHOPVN_TEST_DATABASE_URL`. F
 
 ### Browser workflows and deployment smoke
 
-Run existing responsive and route checks in Playwright and add customer and administrator journeys against the full stack. Browser tests use seeded stock and a fixture-only administrator. Use API setup calls where they arrange resources and keep assertions and workflow actions at the UI boundary. The deployment job runs the established HTTP/SMTP smoke check and the browser suite on the same disposable Compose stack. Use `BASE_URL=http://localhost:3000` for the stack and keep local browser tooling configurable for installed Chromium.
+Run existing responsive and route checks in Playwright and add customer and administrator journeys against the full stack. Browser tests use seeded stock and a fixture-only administrator. Use API setup calls where they arrange resources and keep assertions and workflow actions at the UI boundary. The deployment job runs the established HTTP/SMTP smoke check and the browser suite on the same disposable Compose stack. Use `BASE_URL=https://localhost` through the Caddy TLS profile for browser checks. The loopback stack can use a self-issued certificate, and the local Chromium executable can be configured.
 
 ### Verification and CI
 

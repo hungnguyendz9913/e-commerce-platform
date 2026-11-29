@@ -24,7 +24,7 @@ export const adminMutationSupport: AdminMutationSupport = {
   vouchers: true,
   voucherDeactivate: true,
   inventoryStandalone: false,
-  orderStatus: false,
+  orderStatus: true,
   customerStatus: false,
   revenueExport: false,
 };
@@ -32,7 +32,6 @@ export const adminMutationSupport: AdminMutationSupport = {
 export const adminBackendGaps = {
   dashboard: "Dashboard summary endpoint is not available yet.",
   inventory: "Dedicated inventory list, adjustment, and movement endpoints are not available yet.",
-  orders: "Admin order list/detail/status endpoints are not available yet.",
   customers: "Admin customer list and status endpoints are not available yet.",
   revenue: "Revenue summary, grouping, and export endpoints are not available yet.",
   payments: "Admin payment history endpoint is not available yet.",
@@ -148,4 +147,15 @@ export async function deactivateAdminVoucher(voucherId: string) {
       { method: "PATCH" },
     ),
   );
+}
+
+export async function updateAdminOrderStatus(
+  orderId: string,
+  status: string,
+  note?: string,
+) {
+  return adminFetch<unknown>(`/api/admin/orders/${encodeURIComponent(orderId)}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status, note }),
+  });
 }

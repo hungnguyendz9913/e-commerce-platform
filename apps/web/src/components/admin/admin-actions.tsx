@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   AdminConfirmDialog,
@@ -75,16 +75,19 @@ export function ProductFormButton({
   product?: AdminProduct;
   categories: AdminCategory[];
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
-  async function submit(formData: FormData) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
     setBusy(true);
     setError(undefined);
 
     try {
+      const imageUrl = String(formData.get("imageUrl") ?? "").trim();
+      const imageChanged = !product || imageUrl !== (product.imageUrl ?? "");
       const payload = {
         sku: String(formData.get("sku") ?? "").trim(),
         name: String(formData.get("name") ?? "").trim(),
@@ -94,9 +97,9 @@ export function ProductFormButton({
         categoryId: String(formData.get("categoryId") ?? ""),
         status: String(formData.get("status") ?? "ACTIVE"),
         approvalStatus: String(formData.get("approvalStatus") ?? "PENDING"),
-        images: String(formData.get("imageUrl") ?? "").trim()
-          ? [{ imageUrl: String(formData.get("imageUrl") ?? "").trim(), sortOrder: 0 }]
-          : [],
+        ...(imageChanged && {
+          images: imageUrl ? [{ imageUrl, sortOrder: 0 }] : [],
+        }),
         inventory: {
           stockQuantity: Number(formData.get("stockQuantity") ?? 0),
           reservedQuantity: Number(formData.get("reservedQuantity") ?? 0),
@@ -115,7 +118,7 @@ export function ProductFormButton({
       }
 
       setOpen(false);
-      router.refresh();
+      window.location.reload();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Không thể lưu sản phẩm.");
     } finally {
@@ -134,7 +137,7 @@ export function ProductFormButton({
       </button>
       {open ? (
         <AdminModal title={product ? "Sửa sản phẩm" : "Tạo sản phẩm"}>
-          <form action={submit} className="grid gap-3">
+          <form onSubmit={submit} className="grid gap-3">
             <FormError message={error} />
             <AdminInput name="sku" placeholder="SKU" defaultValue={product?.sku} required />
             <AdminInput name="name" placeholder="Tên sản phẩm" defaultValue={product?.name} required />

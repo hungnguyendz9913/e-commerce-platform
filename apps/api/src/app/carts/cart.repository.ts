@@ -13,7 +13,21 @@ export class CartRepository {
       },
       select: {
         id: true,
-        items: true,
+        items: {
+          include: {
+            product: {
+              select: {
+                name: true,
+                sku: true,
+                images: {
+                  orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+                  take: 1,
+                  select: { imageUrl: true },
+                },
+              },
+            },
+          },
+        },
       },
     });
   }

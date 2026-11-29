@@ -1,7 +1,9 @@
 import { asNumber, asRecord, asString } from "@/lib/commerce/normalizers";
+import { normalizeCustomerOrderDetail } from "@/lib/customer/normalizers";
 import type {
   AdminCategory,
   AdminDashboard,
+  AdminOrderDetail,
   AdminOrderSummary,
   AdminPaginatedResult,
   AdminPagination,
@@ -91,6 +93,7 @@ export function normalizeAdminProduct(value: unknown): AdminProduct {
   const source = asRecord(value);
   const category = asRecord(source["category"]);
   const inventory = asRecord(firstDefined(source["inventory"], source["inventoryItem"]));
+  const primaryImage = asRecord(source["primaryImage"]);
   const images = asAdminArray(source["images"]).map((imageValue) => {
     const image = asRecord(imageValue);
     return {
@@ -99,8 +102,8 @@ export function normalizeAdminProduct(value: unknown): AdminProduct {
       sortOrder: asNumber(image["sortOrder"], undefined as unknown as number),
     };
   });
-  const stockQuantity = asNumber(inventory["stockQuantity"]);
-  const reservedQuantity = asNumber(inventory["reservedQuantity"]);
+  const stockQuantity = asNumber(firstDefined(inventory["stockQuantity"], source["stockQuantity"]));
+  const reservedQuantity = asNumber(firstDefined(inventory["reservedQuantity"], source["reservedQuantity"]));
   const availableQuantity = Math.max(
     0,
     asNumber(inventory["availableQuantity"], stockQuantity - reservedQuantity),
@@ -113,11 +116,11 @@ export function normalizeAdminProduct(value: unknown): AdminProduct {
     slug: asString(source["slug"]),
     description: asString(source["description"]) || undefined,
     price: asNumber(source["price"]),
-    status: asString(source["status"], "ACTIVE"),
-    approvalStatus: asString(source["approvalStatus"], "PENDING"),
+    status: asString(source["status"], "ACTIVE").toUpperCase(),
+    approvalStatus: asString(source["approvalStatus"], "PENDING").toUpperCase(),
     categoryId: asString(firstDefined(source["categoryId"], category["id"])) || undefined,
     categoryName: asString(firstDefined(source["categoryName"], category["name"])) || undefined,
-    imageUrl: asString(firstDefined(source["imageUrl"], images[0]?.imageUrl)) || undefined,
+    imageUrl: asString(firstDefined(source["imageUrl"], primaryImage["imageUrl"], images[0]?.imageUrl)) || undefined,
     images,
     inventory: {
       stockQuantity,
@@ -173,7 +176,7 @@ export function emptyDashboard(gapMessage: string): AdminDashboard {
 
 export function normalizeAdminOrderSummary(value: unknown): AdminOrderSummary {
   const source = asRecord(value);
-  const customer = asRecord(source["customer"]);
+  const customer = asRecord(source["customer"] ?? source["user"]);
 
   return {
     id: asString(source["id"]),
@@ -184,5 +187,37 @@ export function normalizeAdminOrderSummary(value: unknown): AdminOrderSummary {
     paymentStatus: asString(source["paymentStatus"], "PENDING"),
     totalAmount: asNumber(source["totalAmount"]),
     createdAt: asDateString(source["createdAt"]),
+  };
+}
+
+export function normalizeAdminOrderDetail(value: unknown): AdminOrderDetail {
+  const source = asRecord(unwrapAdminData(value));
+  const { customerName, customerEmail } = normalizeAdminOrderSummary(source);
+
+  return {
+    ...normalizeCustomerOrderDetail(source),
+    customerName,
+    customerEmail,
+    statusHistory: asAdminArray(source["statusHistories"]).map((entry) => {
+      const history = asRecord(entry);
+      return {
+        id: asString(history["id"]),
+        fromStatus: asString(history["fromStatus"]),
+        toStatus: asString(history["toStatus"]),
+        note: asString(history["note"]) || undefined,
+        createdAt: asDateString(history["createdAt"]),
+      };
+    }),
+    payments: asAdminArray(source["payments"]).map((entry) => {
+      const payment = asRecord(entry);
+      return {
+        id: asString(payment["id"]),
+        provider: asString(payment["provider"]),
+        method: asString(payment["method"]) || undefined,
+        status: asString(payment["status"]),
+        amount: asNumber(payment["amount"]),
+        createdAt: asDateString(payment["createdAt"]),
+      };
+    }),
   };
 }
