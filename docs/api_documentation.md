@@ -970,32 +970,26 @@ Validates cart, delivery information, voucher, and selected payment method befor
 {
   "deliveryInfo": {
     "recipientName": "Nguyen Van A",
-    "phone": "0900000000",
-    "addressLine": "123 Nguyen Trai",
-    "ward": "Ward 1",
-    "district": "District 5",
-    "city": "Ho Chi Minh City",
-    "country": "Vietnam"
+    "recipientPhone": "0900000000",
+    "shippingAddress": "123 Nguyen Trai, District 5, Ho Chi Minh City"
   },
   "voucherCode": "SALE10",
   "paymentProvider": "MOCK"
 }
 ```
 
-### Success Response `200 OK`
+### Success Response `201 Created`
+
+The response includes cart items and validated totals.
 
 ```json
 {
-  "data": {
-    "valid": true,
-    "summary": {
-      "subtotalAmount": 1000000,
-      "discountAmount": 100000,
-      "shippingFee": 30000,
-      "taxAmount": 0,
-      "totalAmount": 930000
-    }
-  }
+  "items": [],
+  "subtotal": 1000000,
+  "discount": 100000,
+  "shippingFee": 30000,
+  "total": 930000,
+  "voucher": { "voucherCode": "SALE10" }
 }
 ```
 
@@ -1015,12 +1009,8 @@ Creates an order from the current cart and begins payment if required.
 {
   "deliveryInfo": {
     "recipientName": "Nguyen Van A",
-    "phone": "0900000000",
-    "addressLine": "123 Nguyen Trai",
-    "ward": "Ward 1",
-    "district": "District 5",
-    "city": "Ho Chi Minh City",
-    "country": "Vietnam"
+    "recipientPhone": "0900000000",
+    "shippingAddress": "123 Nguyen Trai, District 5, Ho Chi Minh City"
   },
   "voucherCode": "SALE10",
   "paymentProvider": "MOCK"
@@ -1029,23 +1019,26 @@ Creates an order from the current cart and begins payment if required.
 
 ### Success Response `201 Created`
 
+The example omits unrelated order fields. A COD response contains only `order`.
+
 ```json
 {
-  "data": {
-    "order": {
-      "id": "ord_123",
-      "orderNumber": "ECOM-20260608-0001",
-      "status": "pending",
-      "paymentStatus": "pending",
-      "totalAmount": 930000
-    },
-    "payment": {
-      "id": "pay_123",
-      "provider": "momo",
-      "status": "pending",
-      "paymentUrl": "/payment/mock/00000000-0000-4000-8000-000000000001"
-    }
-  }
+  "order": {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "orderNumber": "ORD-1795969800000-0142",
+    "status": "PENDING",
+    "paymentStatus": "PENDING",
+    "totalAmount": "930000"
+  },
+  "payment": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "provider": "MOCK",
+    "status": "PENDING",
+    "attempt": 1,
+    "amount": "930000",
+    "currency": "VND"
+  },
+  "paymentUrl": "/payment/mock/00000000-0000-4000-8000-000000000001"
 }
 ```
 
@@ -1871,12 +1864,8 @@ export interface CartItemDto {
 ```ts
 export interface DeliveryInfoDto {
   recipientName: string;
-  phone: string;
-  addressLine: string;
-  ward?: string | null;
-  district?: string | null;
-  city: string;
-  country: string;
+  recipientPhone: string;
+  shippingAddress: string;
 }
 
 export interface CheckoutRequestDto {
@@ -1937,19 +1926,25 @@ export interface OrderItemDto {
 }
 ```
 
-## 15.8 Payment DTO
+## 15.8 Payment Status DTO
 
 ```ts
-export interface PaymentDto {
+export type PaymentStatus =
+  | 'PENDING' | 'PROCESSING' | 'SUCCEEDED' | 'FAILED'
+  | 'CANCELED' | 'EXPIRED' | 'REFUNDED';
+
+export interface PaymentStatusDto {
   id: string;
   orderId: string;
-  provider: 'stripe' | 'paypal' | 'vnpay' | 'momo' | 'cod';
-  method: 'card' | 'wallet' | 'bank_transfer' | 'cod';
-  status: 'pending' | 'succeeded' | 'failed' | 'canceled' | 'refunded';
-  amount: number;
+  orderNumber: string;
+  status: PaymentStatus;
+  orderPaymentStatus: PaymentStatus;
+  provider: 'MOCK' | 'VNPAY' | 'MOMO' | 'COD' | 'PAYPAL' | 'STRIPE';
+  amount: string;
   currency: string;
-  paymentUrl?: string | null;
-  updatedAt: string;
+  expiresAt: string | null;
+  paymentUrl: string | null;
+  canRetry: boolean;
 }
 ```
 
