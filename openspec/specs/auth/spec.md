@@ -64,7 +64,7 @@ The system SHALL expose `/auth/me` for authenticated identity and role informati
 
 ### Requirement: Password recovery
 
-The system SHALL support forgot/reset password flows when auth code or API contracts include them.
+The system SHALL support forgot and reset password. Password replacement SHALL compare the current password version and revoke existing sessions in the same database transaction.
 
 #### Scenario: Forgot password avoids account enumeration
 
@@ -77,7 +77,14 @@ The system SHALL support forgot/reset password flows when auth code or API contr
 - GIVEN a valid password reset token is submitted with a valid new password
 - WHEN the reset request is processed
 - THEN the system updates the password hash
-- AND revokes existing sessions for that user.
+- AND revokes existing sessions for that user in the same transaction.
+
+#### Scenario: The password version is stale
+
+- GIVEN a reset token identifies a password version that is no longer current
+- WHEN the password change reaches the conditional database update
+- THEN the request receives the existing invalid token response
+- AND the transaction leaves the password and sessions unchanged.
 
 ### Requirement: JWT and session handling
 

@@ -97,6 +97,8 @@ The nine transaction cases passed five repeats on PostgreSQL 17.12. They verifie
 
 The local k6 run used production Next and Nest builds, PostgreSQL 17.12, and the seeded catalog. It completed 101 iterations and 204 requests in 20 seconds with zero HTTP failures or dropped iterations. The observed p95 was 235.02 ms for the catalog list and 140.35 ms for product detail. The fixture size and runner constrain comparisons to other environments.
 
+The production Compose CI benchmark also completed 204 requests with zero HTTP failures and dropped iterations. Its p95 was 14.84 ms for the list and 18.05 ms for detail on the GitHub runner. [Production Docker run](https://github.com/hungnguyendz9913/e-commerce-platform/actions/runs/46281849660)
+
 ## Requirements and payment scope
 
 | Requirements | Verification |

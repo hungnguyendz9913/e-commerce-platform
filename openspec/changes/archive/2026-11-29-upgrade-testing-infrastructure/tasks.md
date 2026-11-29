@@ -17,6 +17,12 @@
 
 - [x] 3.1 Run lint, typecheck, builds, Jest, HTTP contracts, database integration, and browser suites.
 - [x] 3.2 Repeat contention scenarios and verify committed database invariants.
-- [ ] 3.3 Verify production Compose with smoke and browser tests, and record k6 results after functional checks.
-- [ ] 3.4 Publish a feature branch and PR, verify GitHub Actions, and address failures.
-- [ ] 3.5 Review implementation against the change, validate OpenSpec, and archive after acceptance criteria are satisfied.
+- [x] 3.3 Verify production Compose with smoke and browser tests, and record k6 results after functional checks.
+- [x] 3.4 Publish a feature branch and PR, verify GitHub Actions, and address failures.
+- [x] 3.5 Review implementation against the change, validate OpenSpec, and archive after acceptance criteria are satisfied.
+
+## Verification evidence
+
+- GitHub Actions passed the quality, PostgreSQL integration, and production Compose jobs. The Compose job ran the HTTP and SMTP smoke test, all three browser projects, and the k6 catalog benchmark. [Production Docker run](https://github.com/hungnguyendz9913/e-commerce-platform/actions/runs/46281849660)
+- The nine PostgreSQL contention and rollback cases passed five repeats. The four browser business cases passed three WebKit repeats after the quantity and order display fixes.
+- The independent review verified the test isolation design and identified two follow-up fixes. The TLS fixture proxy binds to loopback, and product edits preserve stock when inventory inputs are unchanged.
