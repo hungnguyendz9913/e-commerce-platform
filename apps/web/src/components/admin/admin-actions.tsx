@@ -19,6 +19,7 @@ import {
   updateAdminProduct,
   updateAdminVoucher,
 } from "@/lib/admin/service";
+import { reloadAdminPage } from "@/lib/admin/navigation";
 import type { AdminCategory, AdminProduct, AdminVoucher } from "@/lib/admin/types";
 
 function slugify(value: string) {
@@ -121,7 +122,7 @@ export function ProductFormButton({
       }
 
       setOpen(false);
-      window.location.reload();
+      reloadAdminPage();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Không thể lưu sản phẩm.");
     } finally {

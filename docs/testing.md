@@ -69,7 +69,7 @@ Jest records statements, branches, functions, and lines for application source, 
 | API baseline | 72.35% | 51.61% | 58.18% | 72.26% |
 | API after upgrade | 72.50% | 51.71% | 58.49% | 72.41% |
 | Web baseline | 35.86% | 33.81% | 34.13% | 36.62% |
-| Web after upgrade | 38.59% | 38.44% | 36.58% | 39.34% |
+| Web after upgrade | 38.37% | 38.34% | 36.15% | 39.21% |
 
 | Gated source | Minimum statements | Minimum branches | Minimum functions | Minimum lines |
 | --- | ---: | ---: | ---: | ---: |

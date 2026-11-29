@@ -43,6 +43,7 @@ test('administrator creates a product and updates its price and inventory', asyn
 test('administrator views a real order and saves only a valid status transition', async ({
   baseURL,
   browser,
+  ignoreHTTPSErrors,
   customer,
   page,
   purchase,
@@ -78,7 +79,7 @@ test('administrator views a real order and saves only a valid status transition'
   await expect(currentStatus).toHaveText('Đang xử lý');
   await expect(page.getByText('Chuẩn bị đóng gói', { exact: true })).toBeVisible();
 
-  const customerPage = await browser.newPage({ baseURL });
+  const customerPage = await browser.newPage({ baseURL, ignoreHTTPSErrors });
   try {
     await customerPage.goto(`/customer/orders/${purchase.id}`);
     await login(customerPage, customer);

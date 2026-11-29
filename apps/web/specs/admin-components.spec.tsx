@@ -3,10 +3,13 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import AdminShell from "../src/components/admin/admin-shell";
 import { ProductFormButton } from "../src/components/admin/admin-actions";
 import OrderStatusForm from "../src/components/admin/order-status-form";
+import { reloadAdminPage } from "../src/lib/admin/navigation";
 import { updateAdminOrderStatus, updateAdminProduct } from "../src/lib/admin/service";
 import { AdminConfirmDialog, AdminEmpty } from "../src/components/admin/admin-ui";
 
-const mockRefresh = jest.fn();
+jest.mock("../src/lib/admin/navigation", () => ({
+  reloadAdminPage: jest.fn(),
+}));
 
 jest.mock("../src/lib/admin/service", () => ({
   updateAdminOrderStatus: jest.fn(),
@@ -17,7 +20,7 @@ jest.mock("next/navigation", () => ({
   usePathname: () => "/admin/products",
   useRouter: () => ({
     push: jest.fn(),
-    refresh: mockRefresh,
+    refresh: jest.fn(),
   }),
 }));
 
@@ -156,13 +159,13 @@ describe("admin order status form", () => {
 
     expect((await screen.findByRole("alert")).textContent).toBe("Invalid order status transition");
     expect(update).toHaveBeenNthCalledWith(1, "order-1", "DELIVERED", undefined);
-    expect(mockRefresh).not.toHaveBeenCalled();
+    expect(reloadAdminPage).not.toHaveBeenCalled();
 
     fireEvent.change(status, { target: { value: "PROCESSING" } });
     fireEvent.change(screen.getByLabelText("Ghi chú"), { target: { value: " Chuẩn bị giao " } });
     fireEvent.click(submit);
 
-    await waitFor(() => expect(mockRefresh).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(reloadAdminPage).toHaveBeenCalledTimes(1));
     expect(update).toHaveBeenNthCalledWith(2, "order-1", "PROCESSING", "Chuẩn bị giao");
     expect(screen.queryByRole("alert")).toBeNull();
   });

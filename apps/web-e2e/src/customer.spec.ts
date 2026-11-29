@@ -57,8 +57,19 @@ test('customer finds a product, places a discounted COD order and cancels it', a
   await expect(page.getByRole('heading', { name: 'Giỏ hàng đang trống' })).toBeVisible();
 
   await page.goto(`/products/${product.id}`);
-  await page.getByLabel('Số lượng', { exact: true }).fill('2');
-  await addButton.click();
+  const quantity = page.getByRole('spinbutton', { name: 'Số lượng', exact: true });
+  await expect(quantity).toBeEnabled();
+  await quantity.fill('2');
+  await expect(quantity).toHaveValue('2');
+  const [addition] = await Promise.all([
+    page.waitForResponse((response) =>
+      new URL(response.url()).pathname === '/api/cart/items' &&
+      response.request().method() === 'POST',
+    ),
+    addButton.click(),
+  ]);
+  expect(addition.status()).toBe(201);
+  expect(addition.request().postDataJSON()).toMatchObject({ quantity: 2 });
   await expect(page.getByText(`Đã thêm ${product.name} vào giỏ hàng.`)).toBeVisible();
   await page.getByRole('link', { name: 'Giỏ hàng', exact: true }).click();
   await page.getByRole('link', { name: 'Thanh toán', exact: true }).click();
