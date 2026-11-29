@@ -1,0 +1,16 @@
+services:
+  api:
+    environment:
+      SMTP_HOST: mailpit
+      SMTP_PORT: '1025'
+      SMTP_SECURITY: none
+      SMTP_FROM: shopvn@example.com
+      SMTP_USER: ''
+      SMTP_PASSWORD: ''
+    depends_on:
+      mailpit:
+        condition: service_started
+  mailpit:
+    image: ghcr.io/axllent/mailpit:v1.33.1
+    ports:
+      - '127.0.0.1:8025:8025'

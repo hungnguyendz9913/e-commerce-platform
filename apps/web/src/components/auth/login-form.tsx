@@ -171,6 +171,15 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
             ) : null}
           </div>
 
+          <div className="text-right">
+            <Link
+              href="/forgot-password"
+              className="text-sm font-medium text-blue-600 hover:underline"
+            >
+              Quên mật khẩu?
+            </Link>
+          </div>
+
           <button
             type="submit"
             disabled={loading}

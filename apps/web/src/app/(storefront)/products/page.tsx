@@ -7,10 +7,9 @@ import MobileCatalogFilters from "@/components/storefront/mobile-catalog-filters
 import ProductGrid from "@/components/storefront/product-grid";
 import {
   getCategoryById,
-  listCatalogCategories,
-  listCatalogProducts,
   type CatalogSearchParams,
 } from "@/lib/storefront/catalog";
+import { listCatalogCategories, listCatalogProducts } from "@/lib/storefront/catalog.server";
 
 type ProductsPageProps = {
   searchParams: Promise<CatalogSearchParams>;
@@ -27,7 +26,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     listCatalogProducts(resolvedSearchParams),
   ]);
   const selectedCategory = result.query.category
-    ? getCategoryById(result.query.category)
+    ? getCategoryById(result.query.category, categories)
     : undefined;
   const heading = result.query.search
     ? `Kết quả cho "${result.query.search}"`

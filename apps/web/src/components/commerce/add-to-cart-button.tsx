@@ -10,7 +10,7 @@ type AddToCartButtonProps = {
   productId: string;
   productName: string;
   inStock: boolean;
-  stockQuantity: number;
+  stockQuantity: number | null;
   quantity?: number;
   className?: string;
   compact?: boolean;
@@ -31,7 +31,8 @@ export default function AddToCartButton({
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
-  const disabled = loading || !inStock || stockQuantity <= 0;
+  const unavailable = !inStock || (stockQuantity !== null && stockQuantity <= 0);
+  const disabled = loading || unavailable;
   const redirectTo = useMemo(() => {
     const query = searchParams.toString();
     return `${pathname}${query ? `?${query}` : ""}`;
@@ -83,7 +84,7 @@ export default function AddToCartButton({
         <span>{compact ? "Thêm" : loading ? "Đang thêm..." : "Thêm vào giỏ"}</span>
       </button>
 
-      {!inStock || stockQuantity <= 0 ? (
+      {unavailable ? (
         <p className="mt-2 text-xs font-medium text-red-600">Sản phẩm đã hết hàng.</p>
       ) : message ? (
         <p

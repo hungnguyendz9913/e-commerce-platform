@@ -16,6 +16,7 @@ import {
 } from './products.repository';
 import { TransactionService } from '@e-commerce-platform/database';
 import { InventoryService } from '../inventory/inventory.service';
+import { CategoryRepository } from '../categories/category.repository';
 
 @Injectable()
 export class ProductsService {
@@ -23,6 +24,7 @@ export class ProductsService {
     private readonly productsRepository: ProductsRepository,
     private readonly transactionService: TransactionService,
     private readonly inventoryService: InventoryService,
+    private readonly categoryRepository: CategoryRepository,
   ) {}
 
   async listAdminProducts(query: ListProductsQueryDto) {
@@ -57,6 +59,11 @@ export class ProductsService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
     const where = this.buildProductWhere(query, true);
+    if (query.categoryId && query.includeDescendants) {
+      const categoryIds =
+        await this.categoryRepository.findDescendantCategoryIds(query.categoryId);
+      where.categoryId = { in: [query.categoryId, ...categoryIds] };
+    }
     const orderBy = this.buildProductOrderBy(query);
 
     const [products, total] = await this.productsRepository.listProducts(

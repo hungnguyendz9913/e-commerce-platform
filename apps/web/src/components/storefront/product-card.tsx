@@ -54,7 +54,7 @@ export default function ProductCard({
         <div className="mt-auto space-y-3 pt-4">
           <div>
             <p className="font-bold text-blue-600">{product.formattedPrice}</p>
-            {product.inStock && product.stockQuantity <= 5 ? (
+            {product.inStock && product.stockQuantity !== null && product.stockQuantity <= 5 ? (
               <p className="mt-1 text-xs font-medium text-orange-600">
                 Còn {product.stockQuantity} sản phẩm
               </p>

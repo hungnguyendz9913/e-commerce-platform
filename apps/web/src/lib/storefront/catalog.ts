@@ -16,13 +16,13 @@ export type CatalogCategory = {
   name: string;
   slug: string;
   parentId?: string;
-  productCount: number;
+  productCount: number | null;
   children: CatalogCategory[];
 };
 
 export type CatalogProductSummary = {
   id: string;
-  sku: string;
+  sku?: string;
   name: string;
   slug: string;
   price: number;
@@ -30,10 +30,11 @@ export type CatalogProductSummary = {
   category: Pick<CatalogCategory, "id" | "name" | "slug">;
   primaryImage: CatalogImage | null;
   inStock: boolean;
-  stockQuantity: number;
+  stockQuantity: number | null;
 };
 
 export type CatalogProductDetail = CatalogProductSummary & {
+  stockQuantity: number;
   description: string;
   images: CatalogImage[];
 };
@@ -97,9 +98,7 @@ export const PRICE_FILTERS = [
 
 const PAGE_SIZE = 8;
 
-// Backend gap: product/category read endpoints are not available in this
-// workspace yet. Keep temporary catalog data isolated in this service boundary
-// and remove it when `/products` and `/categories` read contracts are wired.
+// Catalog fixtures for frontend-only development and tests.
 const temporaryCategories: CatalogCategory[] = [
   {
     id: "c1",
@@ -402,8 +401,11 @@ export async function listRelatedProducts(
     .slice(0, 4);
 }
 
-export function getCategoryById(id: string): CatalogCategory | undefined {
-  return flattenCategories(temporaryCategories).find((category) => category.id === id);
+export function getCategoryById(
+  id: string,
+  categories = temporaryCategories,
+): CatalogCategory | undefined {
+  return flattenCategories(categories).find((category) => category.id === id);
 }
 
 export function formatVnd(amount: number): string {

@@ -309,7 +309,7 @@ export class OrderService {
     );
   }
 
-  private getCancelableStatuses() {
+  private getCancelableStatuses(): OrderStatus[] {
     return [OrderStatus.PENDING, OrderStatus.PROCESSING];
   }
 

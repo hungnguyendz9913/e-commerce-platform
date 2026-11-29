@@ -7,8 +7,9 @@ import MobileNavigation, {
 } from "@/components/ui/mobile-navigation";
 import SearchBar from "@/components/ui/searchbar";
 import type { AuthUser } from "@/lib/auth/types";
+import { buildProductsHref, type CatalogCategory } from "@/lib/storefront/catalog";
 
-const navigationItems: NavigationItem[] = [
+const fixtureNavigationItems: NavigationItem[] = [
   { label: "Tất cả sản phẩm", href: "/products" },
   { label: "Điện tử", href: "/products?category=c1" },
   { label: "Thời trang", href: "/products?category=c5" },
@@ -17,9 +18,19 @@ const navigationItems: NavigationItem[] = [
 
 interface HomepageHeaderProps {
   currentUser?: AuthUser | null;
+  categories?: CatalogCategory[];
 }
 
-export default function HomepageHeader({ currentUser = null }: HomepageHeaderProps) {
+export default function HomepageHeader({ currentUser = null, categories }: HomepageHeaderProps) {
+  const navigationItems = categories
+    ? [
+        fixtureNavigationItems[0],
+        ...categories.map(({ id, name }) => ({
+          label: name,
+          href: buildProductsHref({ category: id }),
+        })),
+      ]
+    : fixtureNavigationItems;
   const isAdmin = currentUser?.roles.includes("admin") ?? false;
 
   return (

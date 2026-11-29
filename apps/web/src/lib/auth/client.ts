@@ -6,6 +6,7 @@ import type {
   LoginResponseData,
   RegisterPayload,
   RegisterResponseData,
+  ResetPasswordPayload,
 } from "./types";
 import { AuthApiError } from "./types";
 
@@ -72,4 +73,18 @@ export async function currentSession(): Promise<AuthSession> {
   } catch {
     return { status: "guest", user: null };
   }
+}
+
+export function requestPasswordReset(email: string) {
+  return clientFetch<{ message: string }>("/api/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function resetPassword(payload: ResetPasswordPayload) {
+  return clientFetch<{ message: string }>("/api/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }

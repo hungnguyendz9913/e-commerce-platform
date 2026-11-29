@@ -172,7 +172,7 @@ test.describe('Order API', () => {
     });
   }
 
-  for (const invalidQuery of [
+  const invalidQueries: Record<string, string>[] = [
     { page: '0' },
     { limit: '101' },
     { status: 'UNKNOWN' },
@@ -181,7 +181,9 @@ test.describe('Order API', () => {
     { to: 'not-a-date' },
     { sortBy: 'UNKNOWN' },
     { sortOrder: 'SIDEWAYS' },
-  ]) {
+  ];
+
+  for (const invalidQuery of invalidQueries) {
     test(`GET /orders rejects invalid query ${JSON.stringify(invalidQuery)}`, async () => {
       const response = await api.get('/api/orders', {
         headers: customerHeaders,
