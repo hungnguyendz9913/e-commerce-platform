@@ -489,3 +489,43 @@ test('rolls back the webhook receipt and payment status if charge recording fail
     result: 'processed',
   });
 });
+
+test('serializes provider success and timeout on the same payment', async ({
+  account,
+  db,
+  guest,
+  product,
+}) => {
+  const customer = await account('Timeout race buyer');
+  const item = await product('Timeout race item');
+  const { order, payment } = await checkout(customer.api, item.id);
+  const [success, timeout] = await Promise.all([
+    send(guest, eventFor(payment)),
+    send(guest, eventFor(payment, { outcome: 'EXPIRED' })),
+  ]);
+  await expectStatus(success, 200);
+  await expectStatus(timeout, 200);
+  const paid = (await success.json()).result === 'processed';
+  expect(await timeout.json()).toEqual({
+    result: paid ? 'ignored' : 'processed',
+  });
+  expect(await db.order.findUnique({ where: { id: order.id } })).toMatchObject({
+    status: paid ? 'PENDING' : 'CANCELED',
+    paymentStatus: paid ? 'SUCCEEDED' : 'EXPIRED',
+  });
+  expect(
+    await db.payment.findUnique({ where: { id: payment.id } }),
+  ).toMatchObject({
+    status: paid ? 'SUCCEEDED' : 'EXPIRED',
+  });
+  expect(
+    await db.inventoryMovement.count({
+      where: { productId: item.id, movementType: 'CANCELLATION' },
+    }),
+  ).toBe(paid ? 0 : 1);
+  expect(
+    await db.paymentTransaction.count({
+      where: { paymentId: payment.id },
+    }),
+  ).toBe(paid ? 1 : 0);
+});
