@@ -1,10 +1,5 @@
-import { Montserrat } from 'next/font/google';
+import '@fontsource-variable/montserrat';
 import './global.css';
-
-const montserrat = Montserrat({
-  subsets: ['latin'],
-  variable: '--font-montserrat',
-});
 
 export const metadata = {
   title: {
@@ -20,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${montserrat.variable} font-sans`}>
+    <html lang="en">
       <body>{children}</body>
     </html>
   );
