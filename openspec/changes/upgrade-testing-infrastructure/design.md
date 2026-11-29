@@ -16,7 +16,7 @@ Run existing responsive and route checks in Playwright and add customer and admi
 
 ### Verification and CI
 
-Run independent Jest and HTTP contract, PostgreSQL integration, and production stack jobs. Use the existing xUnit and coverage reports alongside Playwright reports and service logs. Establish Jest statement, branch, function, and line floors from full-source coverage on the starting commit. Include focal gates for the critical implemented domain code where there is sufficient baseline evidence to set and maintain a floor. Give coverage exclusions only to tests, generated files, and non-executable declarations. A k6 case uses seeded public catalog endpoints on a disposable stack after functional gates pass.
+Run independent Jest and HTTP contract, PostgreSQL integration, and production stack jobs. Retain Jest results and coverage, Playwright JUnit and HTML reports, and service logs. Establish Jest statement, branch, function, and line floors from full-source coverage on the starting commit. Include focal gates for the critical implemented domain code where there is sufficient baseline evidence to set and maintain a floor. Give coverage exclusions only to tests, generated files, and non-executable declarations. A k6 case uses seeded public catalog endpoints on a disposable stack after functional gates pass.
 
 ## Risks and Mitigations
 

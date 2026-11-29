@@ -95,7 +95,7 @@ Jest applies the API global floor to files outside the separately gated domains.
 
 The nine transaction cases passed five repeats on PostgreSQL 17.12. They verified last-unit checkout, duplicate submissions for one cart, final voucher use across separate products, order and voucher rollback, retry at statement and commit, overlapping inventory changes, and duplicate order cancellation.
 
-The local k6 run used production Next and Nest builds, PostgreSQL 17.12, and the seeded catalog. It completed 100 iterations and 202 requests in 20 seconds with zero HTTP failures or dropped iterations. The observed p95 was 457.57 ms for the catalog list and 60.06 ms for product detail. The fixture size and runner constrain comparisons to other environments.
+The local k6 run used production Next and Nest builds, PostgreSQL 17.12, and the seeded catalog. It completed 101 iterations and 204 requests in 20 seconds with zero HTTP failures or dropped iterations. The observed p95 was 235.02 ms for the catalog list and 140.35 ms for product detail. The fixture size and runner constrain comparisons to other environments.
 
 ## Requirements and payment scope
 
@@ -116,4 +116,5 @@ Provider adapters, live payment success or failure processing, signed webhooks, 
 - A failing PostgreSQL connection may indicate that another local service is already using port 55432. Set `SHOPVN_TEST_POSTGRES_PORT` for Compose and update `SHOPVN_TEST_DATABASE_URL` to use the same port.
 - If the database is already in use, wait for the other test run or create a dedicated database with a different permitted suffix.
 - Set `SHOPVN_TEST_API_ERRORS=1` to include integration API errors while debugging a failed case.
+- The browser and Compose job runs on Ubuntu 24.04 to match the Playwright 1.60 system dependency packages.
 - Use `docker compose ps -a` and `docker compose logs postgres migrate api web mailpit` to diagnose a deployment failure. Open a failed browser trace using `npx playwright show-trace <trace.zip>`.

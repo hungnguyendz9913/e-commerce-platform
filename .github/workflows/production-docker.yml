@@ -104,7 +104,7 @@ jobs:
             apps/api-e2e/test-output/integration/
 
   compose-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       POSTGRES_USER: shopvn
