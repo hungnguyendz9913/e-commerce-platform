@@ -4,12 +4,20 @@ import {
 } from '@e-commerce-platform/database';
 
 describe('TransactionService', () => {
-  it('retries serialization conflicts and uses serializable isolation', async () => {
+  it.each([
+    ['a Prisma statement conflict', { code: 'P2034' }],
+    [
+      'a PostgreSQL commit conflict',
+      new Error('TransactionWriteConflict', {
+        cause: { kind: 'TransactionWriteConflict', originalCode: '40001' },
+      }),
+    ],
+  ])('retries %s and uses serializable isolation', async (_label, error) => {
     const transaction = { id: 'tx' };
     const databaseService = {
       $transaction: jest
         .fn()
-        .mockRejectedValueOnce({ code: 'P2034' })
+        .mockRejectedValueOnce(error)
         .mockImplementationOnce((callback) => callback(transaction)),
     };
     const service = new TransactionService(

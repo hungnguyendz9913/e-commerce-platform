@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { UserRepository } from './user.repository';
 import { CreateMyAddressDto, UpdateProfileDto } from '@e-commerce-platform/api-contracts';
-import { Prisma } from '@e-commerce-platform/database';
+import { Prisma, type TransactionClient } from '@e-commerce-platform/database';
 import { AddressService } from '../addresses/address.service';
 import { Roles } from '@e-commerce-platform/types';
 
@@ -94,8 +94,18 @@ export class UserService {
     };
   }
 
-  updatePassword(userId: string, passwordHash: string) {
-    return this.userRepository.updatePassword(userId, passwordHash);
+  updatePasswordIfCurrent(
+    userId: string,
+    previousHash: string,
+    passwordHash: string,
+    transaction: TransactionClient,
+  ) {
+    return this.userRepository.updatePasswordIfCurrent(
+      userId,
+      previousHash,
+      passwordHash,
+      transaction,
+    );
   }
 
   async updateProfile(id: string, updateProfileDto: UpdateProfileDto) {

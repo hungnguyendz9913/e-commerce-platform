@@ -18,7 +18,9 @@ ShopVN has Jest coverage for domain services and React components, Playwright HT
 
 ### Modified Capabilities
 
+- `auth`: Make password reset and session revocation a single conditional transaction.
 - `checkout`: Reject absent or malformed delivery objects at the API boundary.
+- `api-shared-libraries`: Preserve Nest dependency metadata in the compiled Prisma transaction provider.
 - `admin-frontend`: Wire the order list, detail, and permitted status changes to the implemented administrative API.
 
 ## Impact

@@ -1,4 +1,5 @@
 import type { AuthenticatedUser } from '@e-commerce-platform/api-common';
+import { TransactionService } from '@e-commerce-platform/database';
 import {
   ForgotPasswordDto,
   LoginDto,
@@ -29,6 +30,7 @@ export class AuthService {
     private readonly tokenService: TokenService,
     private readonly sessionRepository: SessionRepository,
     private readonly passwordResetDeliveryService: PasswordResetDeliveryService,
+    private readonly transactionService: TransactionService,
   ) {}
 
   async register(registerDto: RegisterDto) {
@@ -239,8 +241,19 @@ export class AuthService {
       resetPasswordDto.password,
     );
 
-    await this.userService.updatePassword(user.id, passwordHash);
-    await this.sessionRepository.revokeSessionsForUser(user.id);
+    await this.transactionService.run(async (transaction) => {
+      const updated = await this.userService.updatePasswordIfCurrent(
+        user.id,
+        user.passwordHash,
+        passwordHash,
+        transaction,
+      );
+      if (updated.count !== 1) {
+        throw new BadRequestException('Invalid or expired reset token');
+      }
+
+      await this.sessionRepository.revokeSessionsForUser(user.id, transaction);
+    });
 
     return {
       data: {
