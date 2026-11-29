@@ -140,7 +140,8 @@ async function resetDatabase(db: DatabaseService) {
   await db.$executeRaw`
     TRUNCATE TABLE
       public.audit_logs, public.payment_webhook_events, public.payment_transactions,
-      public.payments, public.order_status_histories, public.order_items,
+      public.payment_status_histories, public.mock_payment_sessions, public.payments,
+      public.order_status_histories, public.order_items,
       public.voucher_redemptions, public.orders, public.voucher_products,
       public.voucher_categories, public.vouchers, public.cart_items, public.carts,
       public.inventory_movements, public.inventory_items, public.product_images,
@@ -193,6 +194,7 @@ export const test = base.extend<IntegrationFixtures>({
       .compile();
 
     const app = module.createNestApplication({
+      rawBody: true,
       logger: process.env.SHOPVN_TEST_API_ERRORS === '1' ? ['error'] : false,
     });
     app.useGlobalPipes(
