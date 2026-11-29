@@ -14,3 +14,6 @@ services:
     image: ghcr.io/axllent/mailpit:v1.33.1
     ports:
       - '127.0.0.1:8025:8025'
+  proxy:
+    ports: !override
+      - '127.0.0.1:443:443'

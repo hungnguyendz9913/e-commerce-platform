@@ -1,4 +1,7 @@
-import { DatabaseService } from '@e-commerce-platform/database';
+import {
+  DatabaseService,
+  type TransactionClient,
+} from '@e-commerce-platform/database';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -98,8 +101,8 @@ export class SessionRepository {
     });
   }
 
-  revokeSessionsForUser(userId: string) {
-    return this.databaseService.session.updateMany({
+  revokeSessionsForUser(userId: string, transaction: TransactionClient) {
+    return transaction.session.updateMany({
       where: {
         userId,
         revokedAt: null,

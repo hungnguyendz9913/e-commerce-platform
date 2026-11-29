@@ -1,3 +1,5 @@
+import type { CustomerOrderDetail } from "@/lib/customer/types";
+
 export type AdminApiErrorBody = {
   message?: string | string[];
   error?: string;
@@ -119,6 +121,23 @@ export type AdminOrderSummary = {
   paymentStatus: string;
   totalAmount: number;
   createdAt?: string;
+};
+
+export type AdminOrderQuery = AdminListQuery & {
+  paymentStatus?: string;
+};
+
+export type AdminOrderDetail = CustomerOrderDetail & {
+  customerName?: string;
+  customerEmail?: string;
+  statusHistory: Array<{
+    id: string;
+    fromStatus: string;
+    toStatus: string;
+    note?: string;
+    createdAt?: string;
+  }>;
+  payments: AdminPayment[];
 };
 
 export type AdminCustomer = {

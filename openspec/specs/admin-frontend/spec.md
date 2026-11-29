@@ -1,7 +1,8 @@
 ## Purpose
-TBD - created by syncing change implement-shopvn-admin. Update Purpose after archive.
+Define the authenticated admin interface for managing products, inventory, orders, customers, vouchers, and operational data.
 
 ## Requirements
+
 ### Requirement: Protected admin route access
 The web app SHALL protect every admin frontend route with authenticated admin access through the approved RBAC architecture.
 
@@ -92,6 +93,19 @@ The web app SHALL provide product management screens backed by existing admin pr
 - **THEN** the web app displays actionable field or form errors
 - **AND** does not mutate production UI as if the backend accepted the change.
 
+#### Scenario: Product list reads from the deployed API
+
+- **GIVEN** ShopVN is deployed with a separate internal API origin
+- **WHEN** an authenticated admin opens the product list
+- **THEN** the web server forwards the admin session to the configured API origin
+- **AND** the list renders the returned products.
+
+#### Scenario: An unrelated product edit preserves concurrent stock changes
+
+- **GIVEN** an admin opens a product editor and stock changes before the form is saved
+- **WHEN** the admin saves fields other than stock or reserved quantity
+- **THEN** the update preserves the inventory values currently stored by the backend.
+
 ### Requirement: Admin category management frontend
 The web app SHALL provide category management screens backed by existing category admin contracts where available.
 
@@ -154,6 +168,12 @@ The web app SHALL provide admin order list, order detail, and status update UI b
 - **WHEN** the backend rejects an order status update
 - **THEN** the web app displays the business-rule error
 - **AND** preserves the last backend-confirmed order status.
+
+#### Scenario: An administrator fulfills a customer order
+
+- **GIVEN** a customer completed a COD checkout in the storefront
+- **WHEN** an administrator finds the order, opens its detail, and submits an allowed status
+- **THEN** the page reflects the persisted status and the customer sees the same state in order history.
 
 ### Requirement: Admin customer management frontend
 The web app SHALL provide customer listing and customer status management UI backed by existing admin customer contracts where available.

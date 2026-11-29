@@ -4,6 +4,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Roles } from '@e-commerce-platform/types';
+import { TransactionService } from '@e-commerce-platform/database';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SessionRepository } from '../session.repository';
 import { AuthService } from './auth.service';
@@ -14,6 +15,7 @@ import { PasswordResetDeliveryService } from './password-reset-delivery.service'
 
 describe('AuthService', () => {
   let service: AuthService;
+  const transaction = {};
   const userService = {
     createUser: jest.fn(),
     createCustomerUser: jest.fn(),
@@ -21,7 +23,7 @@ describe('AuthService', () => {
     findPasswordResetUserByEmail: jest.fn(),
     findPasswordResetUserById: jest.fn(),
     findCurrentUserById: jest.fn(),
-    updatePassword: jest.fn(),
+    updatePasswordIfCurrent: jest.fn(),
   };
   const passwordService = {
     hash: jest.fn(),
@@ -49,6 +51,7 @@ describe('AuthService', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
+    userService.updatePasswordIfCurrent.mockResolvedValue({ count: 1 });
     passwordService.hash.mockResolvedValue('scrypt:test-hash');
     passwordService.verify.mockResolvedValue(true);
     passwordService.hashToken.mockReturnValue('refresh-token-hash');
@@ -59,6 +62,12 @@ describe('AuthService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthService,
+        {
+          provide: TransactionService,
+          useValue: {
+            run: (callback: (tx: object) => unknown) => callback(transaction),
+          },
+        },
         {
           provide: UserService,
           useValue: userService,
@@ -498,13 +507,41 @@ describe('AuthService', () => {
         message: 'Password has been reset.',
       },
     });
-    expect(userService.updatePassword).toHaveBeenCalledWith(
+    expect(userService.updatePasswordIfCurrent).toHaveBeenCalledWith(
       'user-id',
+      'scrypt:old-hash',
       'scrypt:new-hash',
+      transaction,
     );
     expect(sessionRepository.revokeSessionsForUser).toHaveBeenCalledWith(
       'user-id',
+      transaction,
     );
+  });
+
+  it('leaves existing sessions untouched if the password update is stale', async () => {
+    tokenService.verifyPasswordResetToken.mockReturnValue({
+      sub: 'user-id',
+      email: 'customer@example.com',
+      passwordVersion: 'password-version',
+    });
+    userService.findPasswordResetUserById.mockResolvedValue({
+      id: 'user-id',
+      email: 'customer@example.com',
+      passwordHash: 'scrypt:old-hash',
+      status: 'ACTIVE',
+    });
+    passwordService.hashToken.mockReturnValue('password-version');
+    userService.updatePasswordIfCurrent.mockResolvedValue({ count: 0 });
+
+    await expect(
+      service.resetPassword({
+        token: 'reset-token',
+        password: 'NewPassword123',
+        confirmPassword: 'NewPassword123',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(sessionRepository.revokeSessionsForUser).not.toHaveBeenCalled();
   });
 
   it('should reject an invalid password reset token', async () => {
@@ -517,7 +554,7 @@ describe('AuthService', () => {
         confirmPassword: 'NewPassword123',
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
-    expect(userService.updatePassword).not.toHaveBeenCalled();
+    expect(userService.updatePasswordIfCurrent).not.toHaveBeenCalled();
   });
 
   it('should reject a reset token after the password hash changes', async () => {
@@ -541,6 +578,6 @@ describe('AuthService', () => {
         confirmPassword: 'NewPassword123',
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
-    expect(userService.updatePassword).not.toHaveBeenCalled();
+    expect(userService.updatePasswordIfCurrent).not.toHaveBeenCalled();
   });
 });

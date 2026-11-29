@@ -1,0 +1,90 @@
+## ADDED Requirements
+
+### Requirement: Isolated PostgreSQL test execution
+
+The integration suite SHALL use the real Nest API and Prisma repositories against a disposable PostgreSQL test database prepared with the deployed migrations.
+
+#### Scenario: An unsafe database target is provided
+
+- GIVEN a database connection that fails the test runner's isolation checks
+- WHEN a developer starts the integration suite
+- THEN the runner rejects it before migrations or cleanup can execute.
+
+#### Scenario: The suite starts against an empty test database
+
+- WHEN the integration runner prepares its PostgreSQL database
+- THEN it applies production migrations and deterministic fixtures
+- AND its results are repeatable with the same scenario inputs.
+
+### Requirement: Application business rules
+
+The test suites SHALL verify persisted behavior for account lifecycle and roles, catalog CRUD and queries, cart mutations, checkout and voucher calculations, order ownership and transitions, inventory restoration, and supported payment creation.
+
+#### Scenario: A customer checks out at a changed price with a valid voucher
+
+- GIVEN an authenticated customer has a cart item whose catalog price changed and a usable voucher
+- WHEN checkout completes
+- THEN the order amounts and immutable item snapshots reflect the current price and discount
+- AND the cart, stock movement, and voucher redemption reflect a single completed order.
+
+#### Scenario: A request fails validation or access policy
+
+- GIVEN a request with invalid input, insufficient stock, an unavailable voucher, an invalid order transition, or missing ownership or privileges
+- WHEN the corresponding API operation is performed
+- THEN it returns the documented rejection
+- AND the affected business records remain unchanged.
+
+#### Scenario: Online payment is selected at checkout
+
+- WHEN checkout succeeds with MoMo or VNPay
+- THEN the persisted payment and order represent a pending payment for the order total
+- AND the tests document that provider outcomes and callbacks require a separate implementation.
+
+### Requirement: Database transaction invariants
+
+The integration suite SHALL verify transaction rollback, retry, stock, voucher, cart, and cancellation invariants with concurrent PostgreSQL transactions.
+
+#### Scenario: Two requests contend for the same resource
+
+- GIVEN concurrent requests compete for the last stock unit, the same active cart, or the final voucher redemption
+- WHEN the requests complete
+- THEN exactly one successful checkout commits for the resource under contention
+- AND the committed rows show no negative inventory, duplicate order, or excess redemption.
+
+#### Scenario: A write fails inside checkout
+
+- GIVEN a database write fails after earlier checkout writes
+- WHEN checkout aborts
+- THEN the cart remains active and inventory, orders, items, payments, and redemptions retain their pre-request state.
+
+#### Scenario: Checkout overlaps another inventory write or cancellation is repeated
+
+- WHEN concurrent writes force a serialization conflict or contend to cancel an eligible order
+- THEN retry observes committed stock changes
+- AND a cancellation restores stock and records history at most once.
+
+### Requirement: Browser journey and deployment verification
+
+The browser suites SHALL perform customer purchases and administrative mutations against the real web, API, and PostgreSQL stack.
+
+#### Scenario: Customer and administrator complete commerce flows
+
+- WHEN the customer registers or signs in, finds a product, adjusts the cart, and places a COD order
+- THEN the customer sees the correct order details and allowed cancellation behavior
+- AND an authenticated administrator can manage a product, stock, and order status through the storefront UI.
+
+#### Scenario: A required test fails in CI
+
+- WHEN Jest, HTTP contracts, PostgreSQL integration, browser verification, or the deployment smoke test fails
+- THEN the corresponding CI job fails
+- AND available test reports, coverage, browser traces, screenshots, and service diagnostics are retained.
+
+### Requirement: Coverage and performance evidence
+
+CI SHALL measure and enforce statement, branch, function, and line coverage floors derived from executed baseline measurements, with priority given to critical implemented modules.
+
+#### Scenario: A developer runs the repeatable benchmark
+
+- GIVEN the isolated seeded stack has passed functional verification
+- WHEN the k6 baseline runs
+- THEN it records latency and request failure rates for the selected public catalog reads.

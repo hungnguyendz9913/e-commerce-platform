@@ -135,10 +135,12 @@ export function AdminPagination({
   page,
   totalPages,
   basePath,
+  search,
 }: {
   page: number;
   totalPages: number;
   basePath: string;
+  search?: string;
 }) {
   if (totalPages <= 1) {
     return null;
@@ -147,6 +149,12 @@ export function AdminPagination({
   const previous = Math.max(1, page - 1);
   const next = Math.min(totalPages, page + 1);
 
+  function pageHref(target: number) {
+    const params = new URLSearchParams(search);
+    params.set("page", String(target));
+    return `${basePath}?${params}`;
+  }
+
   return (
     <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm">
       <span className="font-semibold text-slate-600">
@@ -154,14 +162,14 @@ export function AdminPagination({
       </span>
       <div className="flex gap-2">
         <Link
-          href={`${basePath}?page=${previous}`}
+          href={pageHref(previous)}
           aria-disabled={page <= 1}
           className="rounded-lg border border-slate-200 px-3 py-2 font-bold text-slate-700 transition hover:bg-slate-50 aria-disabled:pointer-events-none aria-disabled:opacity-50"
         >
           Trước
         </Link>
         <Link
-          href={`${basePath}?page=${next}`}
+          href={pageHref(next)}
           aria-disabled={page >= totalPages}
           className="rounded-lg border border-slate-200 px-3 py-2 font-bold text-slate-700 transition hover:bg-slate-50 aria-disabled:pointer-events-none aria-disabled:opacity-50"
         >

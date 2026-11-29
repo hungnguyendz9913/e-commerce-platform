@@ -226,6 +226,8 @@ More detailed project documents are available in `docs/`:
 - API documentation
 - Use-case specification
 
+See [testing ShopVN](docs/testing.md) for the PostgreSQL suite, browser workflows, coverage gates, and the k6 benchmark.
+
 Implementation proposals, specifications, and archived changes are stored in `openspec/`.
 
 ## License

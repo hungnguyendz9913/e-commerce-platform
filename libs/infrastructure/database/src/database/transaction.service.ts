@@ -29,12 +29,25 @@ export class TransactionService {
     }
   }
 
-  private isSerializationConflict(error: unknown): error is { code: 'P2034' } {
+  private isSerializationConflict(error: unknown): boolean {
+    if (typeof error !== 'object' || error === null) {
+      return false;
+    }
+
+    if ('code' in error && error.code === 'P2034') {
+      return true;
+    }
+
+    // Prisma normalizes statement errors to P2034, but a failed COMMIT can
+    // expose the PostgreSQL driver's write conflict directly.
+    const cause = 'cause' in error ? error.cause : undefined;
     return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      error.code === 'P2034'
+      typeof cause === 'object' &&
+      cause !== null &&
+      'kind' in cause &&
+      cause.kind === 'TransactionWriteConflict' &&
+      'originalCode' in cause &&
+      cause.originalCode === '40001'
     );
   }
 }

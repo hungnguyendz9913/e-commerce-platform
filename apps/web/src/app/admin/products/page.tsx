@@ -1,6 +1,6 @@
 import { AdminFilterBar, AdminInput, AdminPageHeader, AdminPagination, AdminPanel, AdminSelect, AdminStatusBadge, AdminTable } from "@/components/admin/admin-ui";
 import { ProductDeleteButton, ProductFormButton } from "@/components/admin/admin-actions";
-import { getAdminCategories, getAdminProducts } from "@/lib/admin/service";
+import { getAdminCategoriesFromServer, getAdminProductsFromServer } from "@/lib/admin/server";
 import { adminStatus } from "@/lib/admin/status";
 import { formatVnd } from "@/lib/commerce/normalizers";
 
@@ -19,15 +19,17 @@ function stringParam(value: string | string[] | undefined) {
 export default async function AdminProductsPage({ searchParams }: PageProps) {
   const params = (await searchParams) ?? {};
   const page = Number(stringParam(params.page) ?? 1);
-  const result = await getAdminProducts({
-    page,
-    q: stringParam(params.q),
-    status: stringParam(params.status),
-    approvalStatus: stringParam(params.approvalStatus),
-    sortBy: stringParam(params.sortBy),
-    sortOrder: stringParam(params.sortOrder) as "asc" | "desc" | undefined,
-  });
-  const categories = await getAdminCategories();
+  const [result, categories] = await Promise.all([
+    getAdminProductsFromServer({
+      page,
+      q: stringParam(params.q),
+      status: stringParam(params.status),
+      approvalStatus: stringParam(params.approvalStatus),
+      sortBy: stringParam(params.sortBy),
+      sortOrder: stringParam(params.sortOrder) as "asc" | "desc" | undefined,
+    }),
+    getAdminCategoriesFromServer(),
+  ]);
 
   return (
     <>

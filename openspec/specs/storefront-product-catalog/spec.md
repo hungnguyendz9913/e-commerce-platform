@@ -1,8 +1,10 @@
 # storefront-product-catalog Specification
 
 ## Purpose
-TBD - created by archiving change implement-shopvn-product-catalog. Update Purpose after archive.
+Define how shoppers browse, search, filter, and inspect products and select quantities before adding items to their carts.
+
 ## Requirements
+
 ### Requirement: Public catalog listing page
 The system SHALL expose a public storefront product listing page at `/products` within the existing storefront layout.
 
@@ -138,6 +140,12 @@ The system SHALL expose a public storefront product detail page for visible prod
 - **WHEN** the customer adjusts quantity
 - **THEN** the quantity control prevents obvious values below one or above visible stock
 - **AND** backend stock validation remains authoritative.
+
+#### Scenario: The first quantity edit is applied after navigation
+
+- **GIVEN** a shopper opens an in-stock product detail page
+- **WHEN** the purchase controls become interactive and the shopper enters a valid quantity
+- **THEN** the storefront sends that quantity to the cart API.
 
 ### Requirement: Catalog loading, empty, and error states
 The system SHALL provide clear loading, empty, and error states for public catalog listing and detail surfaces.

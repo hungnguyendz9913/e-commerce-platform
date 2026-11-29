@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Minus, Plus } from "lucide-react";
 import AddToCartButton from "@/components/commerce/add-to-cart-button";
 
@@ -11,6 +11,8 @@ type ProductPurchasePanelProps = {
   stockQuantity: number;
 };
 
+const subscribe = () => () => undefined;
+
 export default function ProductPurchasePanel({
   productId,
   productName,
@@ -18,13 +20,15 @@ export default function ProductPurchasePanel({
   stockQuantity,
 }: ProductPurchasePanelProps) {
   const [quantity, setQuantity] = useState(1);
+  // Enable inputs after React can process edits to the controlled quantity.
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
   const maxQuantity = Math.max(1, stockQuantity);
   const updateQuantity = (nextQuantity: number) => {
     setQuantity(Math.min(maxQuantity, Math.max(1, nextQuantity)));
   };
 
   return (
-    <div className="mt-8 border-y border-slate-200 py-5">
+    <fieldset disabled={!hydrated} className="mt-8 min-w-0 border-y border-slate-200 py-5">
       <div className="flex flex-wrap items-center gap-4">
         <div>
           <label
@@ -75,6 +79,6 @@ export default function ProductPurchasePanel({
           />
         </div>
       </div>
-    </div>
+    </fieldset>
   );
 }

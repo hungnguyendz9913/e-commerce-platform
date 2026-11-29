@@ -85,13 +85,15 @@ export class UserRepository {
     });
   }
 
-  async updatePassword(userId: string, passwordHash: string) {
-    return this.databaseService.user.update({
-      where: { id: userId },
+  updatePasswordIfCurrent(
+    userId: string,
+    previousHash: string,
+    passwordHash: string,
+    client: DbClient,
+  ) {
+    return client.user.updateMany({
+      where: { id: userId, passwordHash: previousHash, status: 'ACTIVE' },
       data: { passwordHash },
-      select: {
-        id: true,
-      },
     });
   }
 

@@ -1,5 +1,11 @@
 import { Type } from 'class-transformer';
-import { IsEnum, IsOptional, IsString, ValidateNested } from 'class-validator';
+import {
+  IsEnum,
+  IsObject,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
 import { DeliveryInfoDto } from './delivery-info.dto.js';
 
 // Using PaymentProvider to identify COD vs MOMO vs VNPAY checkout paths
@@ -10,6 +16,7 @@ export enum CheckoutPaymentProvider {
 }
 
 export class CheckoutDto {
+  @IsObject()
   @ValidateNested()
   @Type(() => DeliveryInfoDto)
   deliveryInfo!: DeliveryInfoDto;
