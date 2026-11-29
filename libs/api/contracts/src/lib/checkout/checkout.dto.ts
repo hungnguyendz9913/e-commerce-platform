@@ -8,9 +8,10 @@ import {
 } from 'class-validator';
 import { DeliveryInfoDto } from './delivery-info.dto.js';
 
-// Using PaymentProvider to identify COD vs MOMO vs VNPAY checkout paths
+// Historical client values MOMO and VNPAY select the demo provider.
 export enum CheckoutPaymentProvider {
   COD = 'COD',
+  MOCK = 'MOCK',
   MOMO = 'MOMO',
   VNPAY = 'VNPAY',
 }

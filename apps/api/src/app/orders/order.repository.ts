@@ -1,10 +1,13 @@
 import {
   DatabaseService,
+  TransactionClient,
   DbClient,
   Prisma,
 } from '@e-commerce-platform/database';
 import { OrderStatus } from '@e-commerce-platform/types';
 import { Injectable } from '@nestjs/common';
+
+import { lockPaymentOrder } from '../payments/payment-order-lock';
 
 @Injectable()
 export class OrderRepository {
@@ -31,6 +34,14 @@ export class OrderRepository {
         shippingAddress: true,
         createdAt: true,
         updatedAt: true,
+        payments: {
+          orderBy: [
+            { attempt: { sort: 'desc', nulls: 'last' } },
+            { createdAt: 'desc' },
+          ],
+          take: 1,
+          select: { id: true, provider: true, status: true },
+        },
         items: {
           select: {
             id: true,
@@ -154,6 +165,7 @@ export class OrderRepository {
             id: true,
             discountAmount: true,
             redeemedAt: true,
+            releasedAt: true,
           },
         },
         payments: {
@@ -162,6 +174,37 @@ export class OrderRepository {
           },
           select: {
             id: true,
+            attempt: true,
+            externalPaymentId: true,
+            expiresAt: true,
+            history: {
+              select: {
+                id: true,
+                fromStatus: true,
+                toStatus: true,
+                reason: true,
+                createdAt: true,
+              },
+              orderBy: { createdAt: 'asc' },
+            },
+            transactions: {
+              select: {
+                externalTransactionId: true,
+                status: true,
+                createdAt: true,
+              },
+              orderBy: { createdAt: 'desc' },
+            },
+            webhookEvents: {
+              select: {
+                id: true,
+                eventType: true,
+                processingStatus: true,
+                receivedAt: true,
+              },
+              orderBy: { receivedAt: 'desc' },
+              take: 20,
+            },
             provider: true,
             method: true,
             status: true,
@@ -205,11 +248,20 @@ export class OrderRepository {
     });
   }
 
+  lockOrder(id: string, transaction: TransactionClient) {
+    return lockPaymentOrder(transaction, id);
+  }
+
   findOrderByIdWithItems(id: string, client: DbClient = this.databaseService) {
     return client.order.findFirst({
       where: { id },
       include: {
         items: true,
+        payments: {
+          where: { provider: { not: 'COD' } },
+          select: { id: true },
+          take: 1,
+        },
       },
     });
   }

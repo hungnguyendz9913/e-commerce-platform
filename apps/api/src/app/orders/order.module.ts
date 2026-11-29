@@ -7,8 +7,10 @@ import { OrderStatusHistoryRepository } from './order-status-history.repository'
 import { AuthModule } from '../auth/auth.module';
 import { InventoryModule } from '../inventory/inventory.module';
 
+import { PaymentModule } from '../payments/payment.module';
+
 @Module({
-  imports: [AuthModule, InventoryModule],
+  imports: [AuthModule, InventoryModule, PaymentModule],
   controllers: [OrderController, AdminOrderController],
   providers: [OrderService, OrderRepository, OrderStatusHistoryRepository],
 })

@@ -1,19 +1,21 @@
 import {
   ConflictException,
-  Injectable,
   UnprocessableEntityException,
+  Injectable,
 } from '@nestjs/common';
 import { TransactionService } from '@e-commerce-platform/database';
 import {
   ApplyVoucherDto,
   CheckoutDto,
+  CheckoutPaymentProvider,
 } from '@e-commerce-platform/api-contracts';
 import { CheckoutRepository } from './checkout.repository';
 import { InventoryService } from '../inventory/inventory.service';
 import { CheckoutCartValidator } from './checkout-cart.validator';
 import { CheckoutTotalsService } from './checkout-totals.service';
 import { CheckoutOrderFactory } from './checkout-order.factory';
-import { CheckoutPaymentFactory } from './checkout-payment.factory';
+import { PaymentAttemptService } from '../payments/payment-attempt.service';
+import { MockPaymentProvider } from '../payments/mock-payment.provider';
 import { VoucherService } from '../vouchers/voucher.service';
 
 @Injectable()
@@ -25,11 +27,13 @@ export class CheckoutService {
     private readonly checkoutCartValidator: CheckoutCartValidator,
     private readonly checkoutTotalsService: CheckoutTotalsService,
     private readonly checkoutOrderFactory: CheckoutOrderFactory,
-    private readonly checkoutPaymentFactory: CheckoutPaymentFactory,
+    private readonly paymentAttempts: PaymentAttemptService,
     private readonly voucherService: VoucherService,
+    private readonly mockPaymentProvider: MockPaymentProvider,
   ) {}
 
   async validateCheckout(userId: string, dto: CheckoutDto) {
+    this.isOnlineCheckout(dto);
     const cart = await this.checkoutRepository.findActiveCartWithItems(userId);
     this.checkoutCartValidator.assertCartNotEmpty(cart);
     this.checkoutCartValidator.assertCartItemsValid(cart.items);
@@ -60,6 +64,7 @@ export class CheckoutService {
   }
 
   async createOrderFromCart(userId: string, dto: CheckoutDto) {
+    const online = this.isOnlineCheckout(dto);
     return this.transactionService.runSerializable(async (tx) => {
       const cart = await this.checkoutRepository.findActiveCartWithItems(
         userId,
@@ -89,13 +94,17 @@ export class CheckoutService {
 
       const orderNumber = this.generateOrderNumber();
 
+      const deadline = online ? this.mockPaymentProvider.deadline() : undefined;
       const order = await this.checkoutRepository.createOrder(
-        this.checkoutOrderFactory.buildOrderData({
-          userId,
-          dto,
-          summary,
-          orderNumber,
-        }),
+        {
+          ...this.checkoutOrderFactory.buildOrderData({
+            userId,
+            dto,
+            summary,
+            orderNumber,
+          }),
+          ...(deadline && { paymentDeadline: deadline }),
+        },
         tx,
       );
 
@@ -139,29 +148,21 @@ export class CheckoutService {
         });
       }
 
-      const paymentData = this.checkoutPaymentFactory.buildPaymentData(
-        dto.paymentProvider,
-        order.id,
-        summary.total,
-      );
+      if (!deadline) return { order };
 
-      const payment = paymentData
-        ? await this.checkoutRepository.createPayment(paymentData, tx)
-        : undefined;
-
-      if (!payment) {
-        return { order };
-      }
-
-      return {
-        order,
-        payment,
-        paymentUrl: this.checkoutPaymentFactory.buildPaymentUrl(
-          dto.paymentProvider,
-          order.id,
-        ),
-      };
+      const payment = await this.paymentAttempts.create(order, deadline, 1, tx);
+      return { order, ...payment };
     });
+  }
+
+  private isOnlineCheckout(dto: CheckoutDto) {
+    const online = dto.paymentProvider !== CheckoutPaymentProvider.COD;
+    if (online && !this.mockPaymentProvider.enabled) {
+      throw new UnprocessableEntityException(
+        'Simulated online payment is disabled',
+      );
+    }
+    return online;
   }
 
   private generateOrderNumber(): string {

@@ -9,6 +9,7 @@ import { InventoryService } from '../inventory/inventory.service';
 import { OrderRepository } from './order.repository';
 import { OrderStatusHistoryRepository } from './order-status-history.repository';
 import { OrderService } from './order.service';
+import { PaymentReservationService } from '../payments/payment-reservation.service';
 
 function createOrder(overrides: Record<string, unknown> = {}) {
   return {
@@ -32,6 +33,7 @@ function createService() {
     listOrders: jest.fn(),
     listAdminOrders: jest.fn(),
     getAdminOrderDetail: jest.fn(),
+    lockOrder: jest.fn(),
     findOrderByIdWithItems: jest.fn(),
     getOrderById: jest.fn(),
     updateOrderStatus: jest.fn(),
@@ -53,6 +55,7 @@ function createService() {
       transactionService as unknown as TransactionService,
       orderStatusHistoryRepository as unknown as OrderStatusHistoryRepository,
       inventoryService as unknown as InventoryService,
+      { cancelOrderPayment: jest.fn() } as unknown as PaymentReservationService,
     ),
     orderRepository,
     transactionService,
