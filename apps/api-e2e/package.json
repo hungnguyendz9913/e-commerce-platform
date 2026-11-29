@@ -7,6 +7,20 @@
       "@e-commerce-platform/api"
     ],
     "targets": {
+      "integration": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "dependsOn": [
+          "@e-commerce-platform/api-common:build",
+          "@e-commerce-platform/api-contracts:build",
+          "@e-commerce-platform/database:build",
+          "@e-commerce-platform/types:build",
+          "@e-commerce-platform/utils:build"
+        ],
+        "options": {
+          "command": "playwright test --config apps/api-e2e/integration.config.ts"
+        }
+      },
       "e2e": {
         "executor": "@nx/playwright:playwright",
         "outputs": [

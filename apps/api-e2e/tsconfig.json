@@ -9,10 +9,21 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true
   },
-  "include": ["jest.config.cts", "playwright.config.ts", "src/**/*.ts"],
+  "include": [
+    "jest.config.cts",
+    "playwright.config.ts",
+    "integration.config.ts",
+    "src/**/*.ts"
+  ],
   "references": [
     {
       "path": "../../libs/api/common"
+    },
+    {
+      "path": "../../libs/api/contracts"
+    },
+    {
+      "path": "../../libs/infrastructure/database"
     },
     {
       "path": "../api"
