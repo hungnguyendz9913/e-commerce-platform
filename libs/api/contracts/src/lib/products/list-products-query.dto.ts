@@ -59,6 +59,11 @@ export class ListProductsQueryDto {
   @IsUUID()
   categoryId?: string;
 
+  @Transform(({ value }) => toOptionalBoolean(value))
+  @IsOptional()
+  @IsBoolean()
+  includeDescendants?: boolean;
+
   @Transform(({ value }) => toOptionalNumber(value))
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })

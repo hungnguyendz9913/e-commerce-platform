@@ -6,6 +6,7 @@ import {
 import { ProductsRepository } from './products.repository';
 import { ProductsService } from './products.service';
 import { InventoryService } from '../inventory/inventory.service';
+import { CategoryRepository } from '../categories/category.repository';
 
 const createdAt = new Date('2026-06-09T01:00:00.000Z');
 const updatedAt = new Date('2026-06-09T02:00:00.000Z');
@@ -128,6 +129,7 @@ function createService(
       new ProductsRepository(databaseService),
       transactionService as unknown as TransactionService,
       inventoryService as unknown as InventoryService,
+      new CategoryRepository(databaseService),
     ),
     transactionService,
     inventoryService,

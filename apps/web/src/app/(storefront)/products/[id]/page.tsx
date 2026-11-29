@@ -7,7 +7,7 @@ import ProductGallery from "@/components/storefront/product-gallery";
 import {
   getCatalogProduct,
   listRelatedProducts,
-} from "@/lib/storefront/catalog";
+} from "@/lib/storefront/catalog.server";
 
 type ProductDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -80,9 +80,11 @@ export default async function ProductDetailPage({
           <h1 className="text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">
             {product.name}
           </h1>
-          <p className="mt-3 text-sm text-slate-500">
-            SKU: <span className="font-mono text-slate-700">{product.sku}</span>
-          </p>
+          {product.sku && (
+            <p className="mt-3 text-sm text-slate-500">
+              SKU: <span className="font-mono text-slate-700">{product.sku}</span>
+            </p>
+          )}
           <p className="mt-5 text-3xl font-bold text-blue-600">
             {product.formattedPrice}
           </p>

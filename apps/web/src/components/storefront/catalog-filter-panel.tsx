@@ -36,7 +36,9 @@ export default function CatalogFilterPanel({
             active={query.category === category.id}
           >
             <span>{category.name}</span>
-            <span className="text-slate-400">({category.productCount})</span>
+            {category.productCount !== null && (
+              <span className="text-slate-400">({category.productCount})</span>
+            )}
           </FilterLink>
         ))}
       </FilterGroup>
