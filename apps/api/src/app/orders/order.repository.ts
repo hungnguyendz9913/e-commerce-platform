@@ -9,12 +9,69 @@ import { Injectable } from '@nestjs/common';
 
 import { lockPaymentOrder } from '../payments/payment-order-lock';
 
+const customerPaymentPageSize = 20;
+const customerPaymentOrderBy: Prisma.PaymentOrderByWithRelationInput[] = [
+  { attempt: { sort: 'desc', nulls: 'last' } },
+  { createdAt: 'desc' },
+  { id: 'desc' },
+];
+const customerPaymentSelect = {
+  id: true,
+  provider: true,
+  attempt: true,
+  method: true,
+  status: true,
+  amount: true,
+  currency: true,
+  createdAt: true,
+  expiresAt: true,
+  history: {
+    select: { fromStatus: true, toStatus: true, createdAt: true },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: 10,
+  },
+  transactions: {
+    where: {
+      transactionType: 'CHARGE',
+      status: 'SUCCEEDED',
+      externalTransactionId: { not: null },
+    },
+    select: { externalTransactionId: true },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: 1,
+  },
+} satisfies Prisma.PaymentSelect;
+
+function customerPaymentPage(
+  payments: Prisma.PaymentGetPayload<{ select: typeof customerPaymentSelect }>[],
+) {
+  const page = payments.slice(0, customerPaymentPageSize);
+  return {
+    attempts: page.map((payment) => ({
+      id: payment.id,
+      attempt: payment.attempt,
+      method: payment.method,
+      status: payment.status,
+      amount: payment.amount.toFixed(2),
+      currency: payment.currency,
+      createdAt: payment.createdAt,
+      expiresAt: payment.expiresAt,
+      transactionReference: payment.transactions[0]?.externalTransactionId ?? null,
+      history: [...payment.history].reverse(),
+    })),
+    nextCursor:
+      payments.length > customerPaymentPageSize
+        ? page[customerPaymentPageSize - 1].id
+        : null,
+  };
+}
+
 @Injectable()
 export class OrderRepository {
   constructor(private readonly databaseService: DatabaseService) {}
 
-  getMyOrderDetail(userId: string, orderId: string) {
-    return this.databaseService.order.findFirst({
+  async getMyOrderDetail(userId: string, orderId: string) {
+    const order = await this.databaseService.order.findFirst({
       where: {
         userId,
         id: orderId,
@@ -36,12 +93,9 @@ export class OrderRepository {
         updatedAt: true,
         payments: {
           where: { provider: { not: 'COD' } },
-          orderBy: [
-            { attempt: { sort: 'desc', nulls: 'last' } },
-            { createdAt: 'desc' },
-          ],
-          take: 1,
-          select: { id: true, provider: true, status: true },
+          orderBy: customerPaymentOrderBy,
+          take: customerPaymentPageSize + 1,
+          select: customerPaymentSelect,
         },
         items: {
           select: {
@@ -56,6 +110,50 @@ export class OrderRepository {
         },
       },
     });
+    if (!order) return null;
+
+    const { payments, ...detail } = order;
+    return {
+      ...detail,
+      payments: payments.slice(0, 1).map(({ id, provider, status }) => ({
+        id,
+        provider,
+        status,
+      })),
+      paymentHistory: customerPaymentPage(payments),
+    };
+  }
+
+  async getMyOrderPaymentHistory(userId: string, orderId: string, before: string) {
+    const scope: Prisma.PaymentWhereInput = {
+      orderId,
+      order: { userId },
+      provider: { not: 'COD' },
+    };
+    const cursor = await this.databaseService.payment.findFirst({
+      where: { ...scope, id: before },
+      select: { id: true, attempt: true, createdAt: true },
+    });
+    if (!cursor) return null;
+
+    // Old provider placeholders may have no attempt number and sort last.
+    const older: Prisma.PaymentWhereInput =
+      cursor.attempt === null
+        ? {
+            attempt: null,
+            OR: [
+              { createdAt: { lt: cursor.createdAt } },
+              { createdAt: cursor.createdAt, id: { lt: cursor.id } },
+            ],
+          }
+        : { OR: [{ attempt: { lt: cursor.attempt } }, { attempt: null }] };
+    const payments = await this.databaseService.payment.findMany({
+      where: { ...scope, ...older },
+      orderBy: customerPaymentOrderBy,
+      take: customerPaymentPageSize + 1,
+      select: customerPaymentSelect,
+    });
+    return customerPaymentPage(payments);
   }
 
   async listOrders(

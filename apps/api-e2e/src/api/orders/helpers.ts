@@ -24,6 +24,7 @@ const { JwtAuthGuard } =
 export type OrderServiceMock = {
   getMyOrderList: MockFunction;
   getMyOrderDetail: MockFunction;
+  getMyOrderPaymentHistory: MockFunction;
   cancelMyOrder: MockFunction;
   getAdminOrderList: MockFunction;
   getAdminOrderDetail: MockFunction;
@@ -34,6 +35,7 @@ export function createOrderServiceMock(): OrderServiceMock {
   return {
     getMyOrderList: createMockFunction(),
     getMyOrderDetail: createMockFunction(),
+    getMyOrderPaymentHistory: createMockFunction(),
     cancelMyOrder: createMockFunction(),
     getAdminOrderList: createMockFunction(),
     getAdminOrderDetail: createMockFunction(),

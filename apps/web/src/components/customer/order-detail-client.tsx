@@ -9,16 +9,24 @@ import {
   OrderStatusBadge,
   OrderTimeline,
   PaymentStatusBadge,
+  paymentStatusLabels,
 } from "./status";
 import {
   cancelCustomerOrder,
   getCustomerOrderDetail,
+  getCustomerPaymentHistory,
 } from "@/lib/customer/account";
 import {
   formatCustomerAmount,
   formatCustomerDate,
 } from "@/lib/customer/normalizers";
-import type { CustomerOrderDetail } from "@/lib/customer/types";
+import type { CustomerOrderDetail, CustomerPaymentStatus } from "@/lib/customer/types";
+
+const paymentMethods: Record<string, string> = {
+  CARD: "Thẻ",
+  WALLET: "Ví điện tử",
+  BANK_TRANSFER: "Chuyển khoản ngân hàng",
+};
 
 export default function OrderDetailClient({ orderId }: { orderId: string }) {
   const [order, setOrder] = useState<CustomerOrderDetail | null>(null);
@@ -27,10 +35,13 @@ export default function OrderDetailClient({ orderId }: { orderId: string }) {
   const [showCancel, setShowCancel] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
+  const [loadingHistory, setLoadingHistory] = useState(false);
+  const [historyError, setHistoryError] = useState("");
 
   const loadOrder = async () => {
     setLoading(true);
     setError("");
+    setHistoryError("");
 
     try {
       setOrder(await getCustomerOrderDetail(orderId));
@@ -57,6 +68,7 @@ export default function OrderDetailClient({ orderId }: { orderId: string }) {
       await cancelCustomerOrder(orderId, { reason: reason.trim() || undefined });
       setShowCancel(false);
       setReason("");
+      setHistoryError("");
       setOrder(await getCustomerOrderDetail(orderId));
     } catch (cancelError) {
       setError(
@@ -66,6 +78,30 @@ export default function OrderDetailClient({ orderId }: { orderId: string }) {
       setCanceling(false);
     }
   };
+
+  async function loadOlderAttempts() {
+    const before = order?.paymentHistory.nextCursor;
+    if (!order || !before || loadingHistory) return;
+
+    setLoadingHistory(true);
+    setHistoryError("");
+    try {
+      const page = await getCustomerPaymentHistory(orderId, before);
+      setOrder((current) => current === order ? {
+        ...order,
+        paymentHistory: {
+          attempts: [...order.paymentHistory.attempts, ...page.attempts],
+          nextCursor: page.nextCursor,
+        },
+      } : current);
+    } catch (historyError) {
+      setHistoryError(
+        historyError instanceof Error ? historyError.message : "Không thể tải lịch sử thanh toán.",
+      );
+    } finally {
+      setLoadingHistory(false);
+    }
+  }
 
   if (loading) {
     return <AccountLoading label="Đang tải chi tiết đơn hàng..." />;
@@ -85,7 +121,7 @@ export default function OrderDetailClient({ orderId }: { orderId: string }) {
     <div className="space-y-6">
       {error ? <AccountError message={error} onRetry={loadOrder} /> : null}
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
+      <section aria-label="Tóm tắt đơn hàng" className="rounded-lg border border-slate-200 bg-white p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-slate-500">Mã đơn hàng</p>
@@ -116,6 +152,63 @@ export default function OrderDetailClient({ orderId }: { orderId: string }) {
           </button>
         ) : null}
       </section>
+
+      {!!order.paymentHistory.attempts.length && (
+        <section aria-labelledby="payment-history-heading" className="rounded-lg border border-slate-200 bg-white p-5">
+          <h2 id="payment-history-heading" className="text-lg font-bold text-slate-950">Lịch sử thanh toán</h2>
+          <ol className="mt-2 divide-y divide-slate-100">
+            {order.paymentHistory.attempts.map((attempt) => (
+              <li key={attempt.id} className="py-4 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-bold text-slate-950">
+                    {attempt.attempt === null ? "Lần thanh toán" : `Lần thanh toán #${attempt.attempt}`}
+                  </h3>
+                  {attempt.id === order.paymentId && (
+                    <span className="font-semibold text-slate-500">Mới nhất</span>
+                  )}
+                  <PaymentStatusBadge status={attempt.status} />
+                </div>
+                <dl className="mt-3 grid gap-2">
+                  <InfoRow label="Phương thức" value={paymentMethods[attempt.method] ?? attempt.method} />
+                  <InfoRow label="Số tiền" value={attempt.currency === "VND"
+                    ? formatCustomerAmount(attempt.amount)
+                    : `${attempt.amount.toLocaleString("vi-VN")} ${attempt.currency}`} />
+                  <InfoRow label="Thời điểm tạo" value={formatCustomerDate(attempt.createdAt)} />
+                  {attempt.expiresAt && <InfoRow label="Hạn thanh toán" value={formatCustomerDate(attempt.expiresAt)} />}
+                  {attempt.transactionReference && <InfoRow label="Mã giao dịch" value={attempt.transactionReference} />}
+                </dl>
+                {attempt.history.length > 0 && (
+                  <ul aria-label="Thay đổi trạng thái" className="mt-3 space-y-1 border-l-2 border-slate-200 pl-3 text-slate-600">
+                    {attempt.history.map((entry) => (
+                      <li key={`${entry.createdAt}-${entry.fromStatus}-${entry.toStatus}`}>
+                        <time dateTime={entry.createdAt}>{formatCustomerDate(entry.createdAt)}</time>
+                        {" · "}{paymentStatusLabels[entry.toStatus as CustomerPaymentStatus]?.label ?? entry.toStatus}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Link
+                  className="mt-3 inline-block font-bold text-blue-700 hover:underline"
+                  href={`/payment-result?paymentId=${encodeURIComponent(attempt.id)}`}
+                >
+                  Xem kết quả lần này
+                </Link>
+              </li>
+            ))}
+          </ol>
+          {historyError && <p className="mt-3 text-sm text-red-700" role="alert">{historyError}</p>}
+          {order.paymentHistory.nextCursor && (
+            <button
+              type="button"
+              className="mt-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 disabled:opacity-60"
+              disabled={loadingHistory}
+              onClick={() => void loadOlderAttempts()}
+            >
+              {loadingHistory ? "Đang tải lịch sử…" : "Xem các lần thanh toán trước"}
+            </button>
+          )}
+        </section>
+      )}
 
       <section>
         <h2 className="mb-3 text-lg font-bold text-slate-950">Tiến trình</h2>

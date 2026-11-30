@@ -46,6 +46,12 @@ export class OrderService {
     return order;
   }
 
+  async getMyOrderPaymentHistory(userId: string, orderId: string, before: string) {
+    const page = await this.orderRepository.getMyOrderPaymentHistory(userId, orderId, before);
+    if (!page) throw new NotFoundException('Order or payment attempt not found');
+    return page;
+  }
+
   async getMyOrderList(userId: string, query: ListOrdersQueryDto) {
     this.assertValidDateRange(query);
 

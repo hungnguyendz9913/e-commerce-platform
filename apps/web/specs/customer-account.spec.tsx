@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import AddressesClient from "../src/components/customer/addresses-client";
 import OrderDetailClient from "../src/components/customer/order-detail-client";
 import OrdersClient from "../src/components/customer/orders-client";
@@ -206,6 +206,57 @@ describe("customer account components", () => {
         "/api/customer/orders?page=1&limit=20&status=SHIPPED",
         expect.any(Object),
       ),
+    );
+  });
+
+  it("loads older payment attempts without replacing the latest attempt or enabling mutations", async () => {
+    const attempt = {
+      amount: "250000.00",
+      currency: "VND",
+      method: "WALLET",
+      createdAt: "2026-11-30T01:00:00.000Z",
+      expiresAt: "2026-11-30T01:15:00.000Z",
+      history: [],
+    };
+    (global.fetch as jest.Mock)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: "o1",
+          orderNumber: "ORD-1",
+          paymentStatus: "SUCCEEDED",
+          payments: [{ id: "pay-2" }],
+          paymentHistory: {
+            attempts: [{ ...attempt, id: "pay-2", attempt: 2, status: "SUCCEEDED", transactionReference: "ref-2" }],
+            nextCursor: "pay-2",
+          },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          attempts: [{ ...attempt, id: "pay-1", attempt: 1, status: "FAILED" }],
+          nextCursor: null,
+        }),
+      });
+
+    render(<OrderDetailClient orderId="o1" />);
+    const history = await screen.findByRole("region", { name: "Lịch sử thanh toán" });
+    expect(within(history).getByText("Mới nhất")).toBeTruthy();
+    expect(within(history).getByText("ref-2")).toBeTruthy();
+    fireEvent.click(within(history).getByRole("button", { name: "Xem các lần thanh toán trước" }));
+
+    expect(await within(history).findByRole("heading", { name: "Lần thanh toán #1" })).toBeTruthy();
+    expect(within(history).getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent))
+      .toEqual(["Lần thanh toán #2", "Lần thanh toán #1"]);
+    expect(within(history).getByText("Đã thanh toán")).toBeTruthy();
+    expect(within(history).getByText("Thanh toán lỗi")).toBeTruthy();
+    expect(within(history).queryByRole("button")).toBeNull();
+    expect(global.fetch).toHaveBeenLastCalledWith(
+      "/api/customer/orders/o1/payment-history?before=pay-2",
+      expect.any(Object),
     );
   });
 

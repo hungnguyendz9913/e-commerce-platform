@@ -69,6 +69,24 @@ export type CustomerOrderItem = {
   totalPrice: number;
 };
 
+export type CustomerPaymentAttempt = {
+  id: string;
+  attempt: number | null;
+  method: string;
+  status: string;
+  amount: number;
+  currency: string;
+  createdAt?: string;
+  expiresAt?: string;
+  transactionReference?: string;
+  history: { fromStatus?: string; toStatus: string; createdAt?: string }[];
+};
+
+export type CustomerPaymentHistory = {
+  attempts: CustomerPaymentAttempt[];
+  nextCursor?: string;
+};
+
 export type CustomerOrderSummary = {
   id: string;
   orderNumber: string;
@@ -86,6 +104,7 @@ export type CustomerOrderSummary = {
 
 export type CustomerOrderDetail = CustomerOrderSummary & {
   paymentId?: string;
+  paymentHistory: CustomerPaymentHistory;
   recipientName: string;
   recipientPhone: string;
   shippingAddress: string;

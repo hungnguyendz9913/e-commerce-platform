@@ -5,6 +5,7 @@ import type {
   CustomerOrderItem,
   CustomerOrderList,
   CustomerOrderSummary,
+  CustomerPaymentHistory,
   CustomerProfile,
 } from "./types";
 
@@ -119,10 +120,40 @@ export function normalizeCustomerOrderDetail(value: unknown): CustomerOrderDetai
   return {
     ...summary,
     paymentId: asString(asRecord(asArray(source["payments"])[0])["id"]) || undefined,
+    paymentHistory: normalizeCustomerPaymentHistory(source["paymentHistory"]),
     recipientName: asString(source["recipientName"], "Người nhận"),
     recipientPhone: asString(source["recipientPhone"]),
     shippingAddress: asString(source["shippingAddress"]),
     items: asArray(source["items"]).map(normalizeCustomerOrderItem),
+  };
+}
+
+export function normalizeCustomerPaymentHistory(value: unknown): CustomerPaymentHistory {
+  const source = asRecord(unwrapData(value));
+  return {
+    attempts: asArray(source["attempts"]).map((attempt) => {
+      const payment = asRecord(attempt);
+      return {
+        id: asString(payment["id"]),
+        attempt: asNumber(payment["attempt"]) || null,
+        method: asString(payment["method"]),
+        status: asString(payment["status"]),
+        amount: asNumber(payment["amount"]),
+        currency: asString(payment["currency"]),
+        createdAt: asDateString(payment["createdAt"]) || undefined,
+        expiresAt: asDateString(payment["expiresAt"]) || undefined,
+        transactionReference: asString(payment["transactionReference"]) || undefined,
+        history: asArray(payment["history"]).map((entry) => {
+          const transition = asRecord(entry);
+          return {
+            fromStatus: asString(transition["fromStatus"]) || undefined,
+            toStatus: asString(transition["toStatus"]),
+            createdAt: asDateString(transition["createdAt"]) || undefined,
+          };
+        }),
+      };
+    }),
+    nextCursor: asString(source["nextCursor"]) || undefined,
   };
 }
 

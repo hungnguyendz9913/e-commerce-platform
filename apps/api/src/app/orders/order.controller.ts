@@ -21,6 +21,15 @@ export class OrderController {
     return this.orderService.getMyOrderDetail(user.userId, id);
   }
 
+  @Get(':id/payment-history')
+  getMyOrderPaymentHistory(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('before', ParseUUIDPipe) before: string,
+  ) {
+    return this.orderService.getMyOrderPaymentHistory(user.userId, id, before);
+  }
+
   @Post(':id/cancel')
   cancelMyOrder(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string, @Body() cancelOrderDto: CancelOrderDto) {
     return this.orderService.cancelMyOrder(user.userId, id, cancelOrderDto);
