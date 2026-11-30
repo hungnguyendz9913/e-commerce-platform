@@ -7,11 +7,15 @@ import {
 import { DatabaseService } from '@e-commerce-platform/database';
 import { PaymentService } from './payment.service';
 
+const batchSize = 50;
+
 @Injectable()
 export class PaymentReconciler implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PaymentReconciler.name);
   private timer?: NodeJS.Timeout;
+  private inFlight?: Promise<void>;
   private stopped = false;
+  private scan?: { cutoff: Date; deadline: Date; id: string };
 
   constructor(
     private readonly database: DatabaseService,
@@ -22,15 +26,16 @@ export class PaymentReconciler implements OnModuleInit, OnModuleDestroy {
     this.schedule();
   }
 
-  onModuleDestroy() {
+  async onModuleDestroy() {
     this.stopped = true;
     clearTimeout(this.timer);
+    await this.inFlight;
   }
 
   private schedule() {
     if (this.stopped) return;
     this.timer = setTimeout(() => {
-      void this.reconcile()
+      this.inFlight = this.reconcileBatch()
         .catch((error: unknown) =>
           this.logger.error('Payment reconciliation failed', error),
         )
@@ -39,14 +44,19 @@ export class PaymentReconciler implements OnModuleInit, OnModuleDestroy {
     this.timer.unref();
   }
 
-  private async reconcile() {
+  async reconcileBatch() {
+    if (this.stopped) return;
+    const now = new Date();
+    const scan = this.scan;
+    const cutoff = scan?.cutoff ?? now;
     const orders = await this.database.order.findMany({
       where: {
         status: 'PENDING',
         paymentStatus: { not: 'SUCCEEDED' },
         paymentDeadline: { not: null },
+        createdAt: { lte: cutoff },
         OR: [
-          { paymentDeadline: { lte: new Date() } },
+          { paymentDeadline: { lte: now } },
           {
             payments: {
               some: {
@@ -57,10 +67,18 @@ export class PaymentReconciler implements OnModuleInit, OnModuleDestroy {
             },
           },
         ],
+        ...(scan && {
+          AND: {
+            OR: [
+              { paymentDeadline: { gt: scan.deadline } },
+              { paymentDeadline: scan.deadline, id: { gt: scan.id } },
+            ],
+          },
+        }),
       },
-      select: { id: true },
+      select: { id: true, paymentDeadline: true },
       orderBy: [{ paymentDeadline: 'asc' }, { id: 'asc' }],
-      take: 50,
+      take: batchSize,
     });
     for (const { id } of orders) {
       if (this.stopped) return;
@@ -73,5 +91,12 @@ export class PaymentReconciler implements OnModuleInit, OnModuleDestroy {
         );
       }
     }
+    const last = orders.at(-1);
+    // Resume after every visited order, including failures. Retry failures
+    // from the start after reaching the end of this finite pass.
+    this.scan =
+      orders.length === batchSize && last?.paymentDeadline
+        ? { cutoff, deadline: last.paymentDeadline, id: last.id }
+        : undefined;
   }
 }
