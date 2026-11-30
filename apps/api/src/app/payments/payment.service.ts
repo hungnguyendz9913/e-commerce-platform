@@ -35,30 +35,34 @@ export class PaymentService {
     const payment = await this.findOwnedPayment(userId, paymentId);
     const { order } = payment;
     const enabled = this.mock.enabled && payment.provider === 'MOCK';
-    const isOpen =
+    const orderPaymentPending =
       order.status === 'PENDING' &&
       !!order.paymentDeadline &&
-      order.paymentDeadline.getTime() > Date.now() &&
       order.paymentStatus !== 'SUCCEEDED';
+    const isLatestAttempt = order.payments[0]?.id === payment.id;
+    const canAct =
+      enabled &&
+      isLatestAttempt &&
+      orderPaymentPending &&
+      !!order.paymentDeadline &&
+      order.paymentDeadline.getTime() > Date.now();
     return {
       id: payment.id,
       orderId: order.id,
       orderNumber: order.orderNumber,
       orderPaymentStatus: order.paymentStatus,
+      orderPaymentPending,
       status: payment.status,
+      isLatestAttempt,
       provider: payment.provider,
       amount: payment.amount.toFixed(2),
       currency: payment.currency,
       expiresAt: payment.expiresAt,
       paymentUrl:
-        enabled && isOpen && isActivePayment(payment.status)
+        canAct && payment.status === 'PENDING'
           ? this.mock.redirectUrl(payment)
           : null,
-      canRetry:
-        enabled &&
-        isOpen &&
-        isRetryablePayment(payment.status) &&
-        order.payments[0]?.id === payment.id,
+      canRetry: canAct && isRetryablePayment(payment.status),
     };
   }
 

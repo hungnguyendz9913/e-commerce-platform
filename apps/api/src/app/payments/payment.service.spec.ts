@@ -124,6 +124,51 @@ it('reports the owned attempt and reuses an active initiation', async () => {
   expect(tx.payment.create).not.toHaveBeenCalled();
 });
 
+it('keeps a superseded failure read-only while its order is processing or paid', async () => {
+  const { service, order, payment } = fixture();
+  payment.status = 'FAILED';
+  order.payments = [{ id: 'newer-payment' }];
+  order.paymentStatus = 'PROCESSING';
+  await expect(service.getStatus('owner', payment.id)).resolves.toMatchObject({
+    status: 'FAILED',
+    orderPaymentStatus: 'PROCESSING',
+    orderPaymentPending: true,
+    isLatestAttempt: false,
+    canRetry: false,
+    paymentUrl: null,
+  });
+
+  order.paymentStatus = 'SUCCEEDED';
+  await expect(service.getStatus('owner', payment.id)).resolves.toMatchObject({
+    status: 'FAILED',
+    orderPaymentStatus: 'SUCCEEDED',
+    orderPaymentPending: false,
+    canRetry: false,
+    paymentUrl: null,
+  });
+});
+
+it('keeps polling eligible until a past-due order is closed and hides its actions immediately', async () => {
+  const { service, order, payment } = fixture();
+  payment.status = 'FAILED';
+  order.paymentStatus = 'FAILED';
+  order.paymentDeadline = new Date(0);
+  await expect(service.getStatus('owner', payment.id)).resolves.toMatchObject({
+    orderPaymentPending: true,
+    canRetry: false,
+    paymentUrl: null,
+  });
+  order.status = 'CANCELED';
+  order.paymentStatus = 'EXPIRED';
+  await expect(service.getStatus('owner', payment.id)).resolves.toMatchObject({
+    status: 'FAILED',
+    orderPaymentStatus: 'EXPIRED',
+    orderPaymentPending: false,
+    canRetry: false,
+    paymentUrl: null,
+  });
+});
+
 it('creates a new numbered attempt only for a retryable payment within the order deadline', async () => {
   const { service, order, payment, tx, mock } = fixture();
   payment.status = 'FAILED';

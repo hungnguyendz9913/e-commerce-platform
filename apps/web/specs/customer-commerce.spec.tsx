@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import AddToCartButton from "../src/components/commerce/add-to-cart-button";
 import { addCartItem } from "../src/lib/commerce/cart";
 import { buildCheckoutPayload, deliveryFormToPayload } from "../src/lib/commerce/checkout";
@@ -271,5 +271,92 @@ describe("payment-result states", () => {
     });
     render(<PaymentSessionClient paymentId="pay-1" />);
     expect(await screen.findByRole("heading", { name: title })).toBeTruthy();
+  });
+
+  it("keeps a failed attempt visible while prioritizing the paid order on reload", async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        id: "pay-1",
+        orderId: "order-1",
+        orderNumber: "ORD-1",
+        orderPaymentStatus: "SUCCEEDED",
+        status: "FAILED",
+        amount: "50000",
+        isLatestAttempt: false,
+        orderPaymentPending: false,
+        canRetry: false,
+        paymentUrl: null,
+      }),
+    });
+    render(<PaymentSessionClient paymentId="pay-1" />);
+
+    expect(await screen.findByRole("heading", { name: "Thanh toán thành công" })).toBeTruthy();
+    expect(screen.getByText("Trạng thái lần thanh toán")).toBeTruthy();
+    expect(screen.getByText("Thanh toán lỗi")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Thử thanh toán lại" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Tiếp tục thanh toán" })).toBeNull();
+  });
+
+  it("polls a historical attempt while a newer one is processing and refreshes on focus", async () => {
+    jest.useFakeTimers();
+    try {
+      const attempt = {
+        id: "pay-1",
+        orderId: "order-1",
+        orderNumber: "ORD-1",
+        status: "FAILED",
+        amount: "50000",
+        isLatestAttempt: false,
+        canRetry: false,
+        paymentUrl: null,
+      };
+      const response = (orderPaymentStatus: string, orderPaymentPending: boolean) => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ ...attempt, orderPaymentStatus, orderPaymentPending }),
+      });
+      global.fetch = jest.fn()
+        .mockResolvedValueOnce(response("PROCESSING", true))
+        .mockResolvedValueOnce(response("SUCCEEDED", false))
+        .mockResolvedValueOnce(response("REFUNDED", false));
+      render(<PaymentSessionClient paymentId="pay-1" />);
+      await act(async () => undefined);
+      expect(screen.getByRole("heading", { name: "Đang xử lý thanh toán" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Thử thanh toán lại" })).toBeNull();
+      expect(screen.queryByRole("link", { name: "Tiếp tục thanh toán" })).toBeNull();
+
+      await act(async () => jest.advanceTimersByTimeAsync(1500));
+      expect(screen.getByRole("heading", { name: "Thanh toán thành công" })).toBeTruthy();
+
+      await act(async () => { window.dispatchEvent(new Event("focus")); });
+      expect(screen.getByRole("heading", { name: "Thanh toán đã hoàn tiền" })).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([
+    ["EXPIRED", "Thanh toán đã hết hạn"],
+    ["CANCELED", "Thanh toán đã hủy"],
+  ])("preserves the historical attempt when the order is %s", async (orderPaymentStatus, title) => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        id: "pay-1",
+        orderNumber: "ORD-1",
+        orderPaymentStatus,
+        status: "FAILED",
+        amount: "50000",
+        canRetry: false,
+      }),
+    });
+    render(<PaymentSessionClient paymentId="pay-1" />);
+
+    expect(await screen.findByRole("heading", { name: title })).toBeTruthy();
+    expect(screen.getByText("Thanh toán lỗi")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Thử thanh toán lại" })).toBeNull();
   });
 });
