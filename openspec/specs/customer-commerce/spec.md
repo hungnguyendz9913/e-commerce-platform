@@ -2,6 +2,7 @@
 Define the storefront cart, checkout, and payment result flows and their backend interfaces.
 
 ## Requirements
+
 ### Requirement: Customer cart page
 The web app SHALL provide an authenticated customer cart page backed by the existing customer cart API.
 
@@ -161,35 +162,47 @@ The web app SHALL create orders from the active cart through the existing checko
 - **AND** keeps the customer in the checkout flow with recovery options.
 
 ### Requirement: Payment result handling
-The web app SHALL provide a payment-result page for success, failed, canceled, and pending states without using Figma demo controls.
+
+The web app SHALL show the current backend order payment status as the result and the selected payment attempt status separately. It SHALL refresh status and action eligibility while payment can still settle or close and when the customer returns to the page.
 
 #### Scenario: Payment success state
-- **GIVEN** checkout or payment callback data indicates success
-- **WHEN** the payment result page renders
-- **THEN** it shows a success message, order reference when available, payment method when available, and navigation to continue shopping.
+
+- GIVEN the payment status API reports that the order was paid
+- WHEN the customer opens an earlier failed attempt
+- THEN the page shows the successful order result and identifies the selected attempt as failed
+- AND offers navigation to the order and storefront without retry or continuation actions.
+
+#### Scenario: Pending retry
+
+- GIVEN a newer attempt is pending or processing
+- WHEN the customer opens a previous attempt or leaves it open during the retry
+- THEN the page reflects the aggregate order status as it changes
+- AND displays actions only for the selected attempt if allowed by the API.
 
 #### Scenario: Payment failed state
-- **GIVEN** checkout or payment callback data indicates failure
-- **WHEN** the payment result page renders
-- **THEN** it shows a failed payment message
-- **AND** offers a safe retry or return-to-checkout path.
+
+- GIVEN the payment status API reports an order payment failure
+- WHEN the result page renders
+- THEN the page shows the failed order payment status and links to the order
+- AND offers a retry only if the API permits it.
 
 #### Scenario: Payment canceled state
-- **GIVEN** checkout or payment callback data indicates cancellation
-- **WHEN** the payment result page renders
-- **THEN** it shows a canceled payment message
-- **AND** provides navigation back to cart or checkout.
+
+- GIVEN the payment status API reports that the order payment is canceled or expired
+- WHEN the result page renders
+- THEN the page shows the corresponding status and links to the order
+- AND offers a retry only if the API permits it.
 
 #### Scenario: Payment pending state
-- **GIVEN** payment status cannot yet be confirmed
-- **WHEN** the payment result page renders
-- **THEN** it shows a pending state
-- **AND** does not claim the order is paid.
+
+- GIVEN the payment status API reports an order payment is pending or processing
+- WHEN the result page renders
+- THEN it displays the current order status and updates it as verification progresses.
 
 #### Scenario: Demo payment controls excluded
-- **WHEN** payment-result implementation files are inspected
-- **THEN** they do not include Figma demo status-switching buttons
-- **AND** they do not fake production payment status in browser state.
+
+- WHEN the customer opens the production payment-result page
+- THEN the page reads payment status from the backend and has no controls to set a simulated outcome.
 
 ### Requirement: Commerce service boundaries
 The web app SHALL keep customer commerce API access behind typed service boundaries.

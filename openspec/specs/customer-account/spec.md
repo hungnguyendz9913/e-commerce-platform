@@ -2,6 +2,7 @@
 Define authenticated customer profile, address book, order history, and order detail experiences.
 
 ## Requirements
+
 ### Requirement: Customer account route protection and layout
 The web app SHALL provide an authenticated customer account area that reuses the storefront shell and blocks guests and non-customer users from customer account content.
 
@@ -145,6 +146,13 @@ The web app SHALL provide customer order detail pages backed by the existing cus
 #### Scenario: Non-cancelable order hides cancel action
 - **WHEN** an order status is not cancelable by the customer
 - **THEN** the web app does not present a customer cancel action.
+
+#### Scenario: Order detail shows payment attempt history
+
+- GIVEN the order has online payment attempts
+- WHEN the customer opens its detail page
+- THEN the web app shows the latest attempt and earlier attempts with their own statuses, payment terms, and customer-visible history
+- AND lets the customer load older attempts when another page is available.
 
 ### Requirement: Customer account async and responsive behavior
 The web app SHALL provide accessible empty, loading, error, and responsive states for all customer account surfaces.
