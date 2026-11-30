@@ -1,5 +1,5 @@
 ## Purpose
-TBD - created by archiving change implement-shopvn-customer-commerce. Update Purpose after archive.
+Define the storefront cart, checkout, and payment result flows and their backend interfaces.
 
 ## Requirements
 ### Requirement: Customer cart page

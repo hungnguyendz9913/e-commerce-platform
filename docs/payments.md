@@ -44,7 +44,9 @@ sequenceDiagram
 
 The simulator calls the same signature-verifying handler as the HTTP webhook. The signing format is HMAC-SHA256 over the UNIX timestamp in seconds, a dot, and the original UTF-8 JSON bytes. The API checks a five-minute timestamp window and compares the signature with `timingSafeEqual`. It binds the event to the persisted reference, exact two-decimal amount, currency, and attempt lifetime. The JSON response from the browser's return page does not determine payment status.
 
-The worker polls every five seconds. It reads provider outcomes recorded independently of callback delivery, or expires reservations past their deadlines. It shares the same receipt and state transition logic as webhooks. Each write path locks the order before inspecting current payment state. The unique receipt ID prevents duplicate effects and the partial unique index enforces one active attempt. Transactions roll back receipts, order and payment state, charge records and reservation changes together.
+The worker waits five seconds between batches of up to 50 eligible orders. It reads provider outcomes recorded independently of callback delivery, or expires reservations past their deadlines. Each worker resumes after the last visited deadline and order ID, including failures. It restarts from the beginning after scanning orders present at the start of the pass. Orders created during a pass and failed attempts are eligible in the next pass. A process restart resets its scan position.
+
+Reconciliation shares the receipt and state transition logic used by webhooks. Each write path locks the order before inspecting current payment state. The unique receipt ID prevents duplicate effects and the partial unique index enforces one active attempt. Transactions roll back receipts, order and payment state, charge records and reservation changes together.
 
 | Concurrent operations | Result |
 | --- | --- |
@@ -54,6 +56,12 @@ The worker polls every five seconds. It reads provider outcomes recorded indepen
 | Duplicate and out-of-order callbacks | An exact duplicate gets an idempotent response. Other valid events targeting a terminal attempt are recorded as ignored. |
 | Retry and a late event from an earlier attempt | The earlier attempt stays terminal. Its callback cannot modify the newer attempt or its order status. |
 | Multiple workers | Each worker rechecks the order and receipt under the same database lock. Lost deliveries or rolled-back writes can be retried by a later tick. |
+
+## Customer payment status and history
+
+Payment result pages show the current order payment status and the selected attempt's own status. An older failure stays visible after a later success. Result pages refresh the status while the order can still change through payment and when the page regains focus. The API determines whether the latest attempt can continue or be retried.
+
+Customer order detail shows online attempts newest first, including their method, amount, currency, timestamps, visible transitions, and successful charge reference when available. Customers can load older attempts in pages of 20. COD retains its existing order detail and payment status.
 
 ## Adding a provider
 

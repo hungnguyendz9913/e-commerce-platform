@@ -5,7 +5,7 @@ The worker orders candidates by deadline and ID. Payment status already returns 
 ## Decisions
 
 - Keep a per-worker cursor containing the deadline and ID of the last visited order. Process at most 50 orders at a time and limit each pass to orders created by its start time. Advance past failed orders, then restart at the beginning after reaching the end. Workers continue using the existing transactional order lock for all business effects.
-- Use the order status for the result heading. Keep attempt status visible, and poll while the backend reports the order's online payment window is open. Refresh when the page regains focus and use backend action permissions.
+- Use the order status for the result heading. Keep attempt status visible, and poll while the backend reports the order may still change through payment or reconciliation. Refresh when the page regains focus and use backend action permissions.
 - Keep the existing latest online attempt summary in order detail. Add a first history page and use an ownership-scoped cursor for older attempts. Select customer-visible status transitions and successful charge references explicitly. Order attempts by descending attempt number with creation time and ID for older records.
 
 ## Risks and Trade-offs

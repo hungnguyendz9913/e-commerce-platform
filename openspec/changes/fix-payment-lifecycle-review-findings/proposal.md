@@ -14,6 +14,8 @@ The reconciliation worker can repeatedly select the same failing orders, a resul
 
 - `payments`: fair reconciliation and authoritative order payment status on result pages.
 - `orders`: read-only customer payment attempt history.
+- `customer-commerce`: payment result presentation and refresh.
+- `customer-account`: payment attempt history in order details.
 
 ## Impact
 

@@ -70,7 +70,10 @@ test('checks out through the mock gateway and verifies matching customer and adm
     page.getByRole('heading', { name: 'Thanh toán thành công' }),
   ).toBeVisible();
   await page.getByRole('link', { name: 'Xem đơn hàng' }).click();
-  await expect(page.getByText('Đã thanh toán', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Tóm tắt đơn hàng' })
+      .getByText('Đã thanh toán', { exact: true }),
+  ).toBeVisible();
   const orderId = new URL(page.url()).pathname.split('/').at(-1);
 
   const adminContext = await browser.newContext({
@@ -118,6 +121,121 @@ test('a failed payment stays failed after refresh and can be retried on the same
   await expect(
     page.getByRole('heading', { name: 'Thanh toán thành công' }),
   ).toBeVisible();
+});
+
+test('an earlier result follows the order across tabs and preserves both attempts in customer history', async ({
+  page,
+  product,
+}) => {
+  await openCheckout(page, product.id);
+  await page.getByRole('button', { name: 'Mô phỏng thất bại' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Thanh toán thất bại' }),
+  ).toBeVisible();
+  const oldResult = await page.context().newPage();
+  try {
+    await oldResult.goto(page.url());
+    await expect(
+      oldResult.getByRole('button', { name: 'Thử thanh toán lại' }),
+    ).toBeVisible();
+
+    await page.getByRole('button', { name: 'Thử thanh toán lại' }).click();
+    await expect(page).toHaveURL(/\/payment\/mock\/[0-9a-f-]+$/);
+    await expect(
+      oldResult.getByRole('heading', { name: 'Đang chờ xác nhận thanh toán' }),
+    ).toBeVisible();
+    await expect(oldResult.getByText('Thanh toán lỗi')).toBeVisible();
+    await expect(
+      oldResult.getByRole('button', { name: 'Thử thanh toán lại' }),
+    ).toHaveCount(0);
+    await expect(
+      oldResult.getByRole('link', { name: 'Tiếp tục thanh toán' }),
+    ).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Mô phỏng thành công' }).click();
+    await expect(
+      oldResult.getByRole('heading', { name: 'Thanh toán thành công' }),
+    ).toBeVisible();
+    await oldResult.reload();
+    await expect(
+      oldResult.getByRole('heading', { name: 'Thanh toán thành công' }),
+    ).toBeVisible();
+    await expect(oldResult.getByText('Thanh toán lỗi')).toBeVisible();
+    await expect(
+      oldResult.getByRole('button', { name: 'Thử thanh toán lại' }),
+    ).toHaveCount(0);
+    await expect(
+      oldResult.getByRole('link', { name: 'Tiếp tục thanh toán' }),
+    ).toHaveCount(0);
+
+    await oldResult.getByRole('link', { name: 'Xem đơn hàng' }).click();
+    const history = oldResult.getByRole('region', {
+      name: 'Lịch sử thanh toán',
+    });
+    await expect(history.getByRole('heading', { level: 3 })).toHaveText([
+      'Lần thanh toán #2',
+      'Lần thanh toán #1',
+    ]);
+    const paid = history.getByRole('listitem').filter({
+      has: oldResult.getByRole('heading', { name: 'Lần thanh toán #2' }),
+    });
+    await expect(paid.getByText('Mới nhất')).toBeVisible();
+    await expect(
+      paid.getByText('Đã thanh toán', { exact: true }),
+    ).toBeVisible();
+    await expect(paid.getByText(/^mock_/)).toBeVisible();
+    await expect(paid.getByText('Ví điện tử')).toBeVisible();
+    await expect(
+      paid.getByRole('list', { name: 'Thay đổi trạng thái' }),
+    ).toContainText('Đã thanh toán');
+    const failed = history.getByRole('listitem').filter({
+      has: oldResult.getByRole('heading', { name: 'Lần thanh toán #1' }),
+    });
+    await expect(
+      failed.getByText('Thanh toán lỗi', { exact: true }),
+    ).toBeVisible();
+    await failed.getByRole('link', { name: 'Xem kết quả lần này' }).click();
+    await expect(
+      oldResult.getByRole('heading', { name: 'Thanh toán thành công' }),
+    ).toBeVisible();
+    await expect(oldResult.getByText('Thanh toán lỗi')).toBeVisible();
+  } finally {
+    await oldResult.close();
+  }
+});
+
+test('canceling the order clears retry permission on the original failed result', async ({
+  page,
+  product,
+}) => {
+  await openCheckout(page, product.id);
+  await page.getByRole('button', { name: 'Mô phỏng thất bại' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Thử thanh toán lại' }),
+  ).toBeVisible();
+  const originalResult = page.url();
+
+  await page.getByRole('link', { name: 'Xem đơn hàng' }).click();
+  await page.getByRole('button', { name: 'Hủy đơn hàng', exact: true }).click();
+  await page.getByRole('button', { name: 'Hủy đơn', exact: true }).click();
+  await expect(
+    page
+      .getByRole('region', { name: 'Tóm tắt đơn hàng' })
+      .getByText('Đã hủy', { exact: true })
+      .first(),
+  ).toBeVisible();
+
+  await page.goto(originalResult);
+  await expect(
+    page.getByRole('heading', { name: 'Thanh toán đã hủy' }),
+  ).toBeVisible();
+  await expect(page.getByText('Thanh toán lỗi')).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Thử thanh toán lại' }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: 'Tiếp tục thanh toán' }),
+  ).toHaveCount(0);
 });
 
 for (const scenario of [

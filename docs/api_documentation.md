@@ -1135,6 +1135,8 @@ Returns order history for the authenticated customer.
 
 Returns details of an order owned by the authenticated customer.
 
+`payments` retains the latest online attempt summary (`id`, `provider`, `status`). The additive `paymentHistory` field contains the first page of online attempts. COD orders return an empty page.
+
 **Access:** Customer
 
 ### Success Response `200 OK`
@@ -1170,6 +1172,38 @@ Returns details of an order owned by the authenticated customer.
 ```
 
 ---
+
+## 11.2.1 Get Older Payment Attempts
+
+### `GET /orders/{orderId}/payment-history?before={cursor}`
+
+Pass the previous page's `nextCursor` as `before`. Each page contains up to 20 attempts, ordered by descending attempt number. Legacy attempts without a number follow numbered attempts in descending creation order. A null `nextCursor` marks the final page.
+
+**Access:** Customer who owns the order. An invalid UUID returns `400`. An order or cursor outside the customer's order returns `404`.
+
+```ts
+interface CustomerPaymentHistory {
+  attempts: {
+    id: string;
+    attempt: number | null;
+    method: string;
+    status: PaymentStatus;
+    amount: string;
+    currency: string;
+    transactionReference: string | null;
+    createdAt: string;
+    expiresAt: string | null;
+    history: {
+      fromStatus: PaymentStatus | null;
+      toStatus: PaymentStatus;
+      createdAt: string;
+    }[];
+  }[];
+  nextCursor: string | null;
+}
+```
+
+`amount` is a decimal string. `transactionReference` is the recorded reference of a successful charge when available. `history` contains up to 10 recent state transitions in chronological order. The customer response exposes these fields only. Webhook receipts, raw payloads and internal audit messages remain outside the customer contract.
 
 ## 11.3 Cancel My Order
 
@@ -1939,6 +1973,8 @@ export interface PaymentStatusDto {
   orderNumber: string;
   status: PaymentStatus;
   orderPaymentStatus: PaymentStatus;
+  orderPaymentPending: boolean;
+  isLatestAttempt: boolean;
   provider: 'MOCK' | 'VNPAY' | 'MOMO' | 'COD' | 'PAYPAL' | 'STRIPE';
   amount: string;
   currency: string;
@@ -1947,6 +1983,8 @@ export interface PaymentStatusDto {
   canRetry: boolean;
 }
 ```
+
+`GET /payments/{paymentId}/status` returns both the selected attempt's status and its order's current payment status to the authenticated owner. `orderPaymentPending` indicates that the order can still change through payment or reconciliation. Only the latest eligible attempt can return a continuation URL or retry permission.
 
 ## 15.9 Inventory Movement DTO
 

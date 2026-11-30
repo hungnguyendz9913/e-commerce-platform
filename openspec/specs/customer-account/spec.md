@@ -1,5 +1,5 @@
 ## Purpose
-TBD - created by syncing change implement-shopvn-customer-account. Update Purpose after archive.
+Define authenticated customer profile, address book, order history, and order detail experiences.
 
 ## Requirements
 ### Requirement: Customer account route protection and layout

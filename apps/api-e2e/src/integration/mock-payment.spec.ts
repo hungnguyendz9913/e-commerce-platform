@@ -1,6 +1,8 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import type { APIRequestContext } from '@playwright/test';
 // eslint-disable-next-line @nx/enforce-module-boundaries
+import { PaymentReconciler } from '../../../api/src/app/payments/payment-reconciler';
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { PaymentService } from '../../../api/src/app/payments/payment.service';
 import {
   addToCart,
@@ -330,6 +332,181 @@ test('retains reservations through failures and makes simultaneous retry idempot
   ).toBe(1);
 });
 
+test('returns customer-safe failed and paid attempts together and rejects cross-account reads', async ({
+  account,
+  db,
+  product,
+}) => {
+  const customer = await account('History buyer');
+  const other = await account('Other history buyer');
+  const item = await product('Payment history item');
+  const { order, payment } = await checkout(customer.api, item.id);
+  await expectStatus(
+    await customer.api.post(`/api/payments/mock/${payment.id}/outcome`, {
+      data: { outcome: 'FAILED' },
+    }),
+    200,
+  );
+  const retry = await customer.api.post('/api/payments/create', {
+    data: { orderId: order.id, retryOf: payment.id },
+  });
+  await expectStatus(retry, 201);
+  const { payment: paid } = await retry.json();
+  await expectStatus(
+    await customer.api.post(`/api/payments/mock/${paid.id}/outcome`, {
+      data: { outcome: 'SUCCEEDED' },
+    }),
+    200,
+  );
+  await db.paymentTransaction.update({
+    where: { externalTransactionId: paid.externalPaymentId },
+    data: { rawPayload: { token: 'provider-secret-test-value' } },
+  });
+
+  const detail = await customer.api.get(`/api/orders/${order.id}`);
+  await expectStatus(detail, 200);
+  const body = await detail.json();
+  expect(body.paymentStatus).toBe('SUCCEEDED');
+  expect(body.payments).toEqual([
+    { id: paid.id, provider: 'MOCK', status: 'SUCCEEDED' },
+  ]);
+  const history = (status: string) =>
+    expect.arrayContaining([
+      { fromStatus: null, toStatus: 'PENDING', createdAt: expect.any(String) },
+      {
+        fromStatus: 'PENDING',
+        toStatus: 'PROCESSING',
+        createdAt: expect.any(String),
+      },
+      {
+        fromStatus: 'PROCESSING',
+        toStatus: status,
+        createdAt: expect.any(String),
+      },
+    ]);
+  const terms = {
+    method: 'WALLET',
+    amount: Number(payment.amount).toFixed(2),
+    currency: 'VND',
+    createdAt: expect.any(String),
+    expiresAt: expect.any(String),
+  };
+  expect(body.paymentHistory).toEqual({
+    attempts: [
+      {
+        ...terms,
+        id: paid.id,
+        attempt: 2,
+        status: 'SUCCEEDED',
+        transactionReference: paid.externalPaymentId,
+        history: history('SUCCEEDED'),
+      },
+      {
+        ...terms,
+        id: payment.id,
+        attempt: 1,
+        status: 'FAILED',
+        transactionReference: null,
+        history: history('FAILED'),
+      },
+    ],
+    nextCursor: null,
+  });
+  expect(JSON.stringify(body)).not.toContain('provider-secret-test-value');
+  await expectStatus(await other.api.get(`/api/orders/${order.id}`), 404);
+  await expectStatus(
+    await other.api.get(`/api/orders/${order.id}/payment-history`, {
+      params: { before: paid.id },
+    }),
+    404,
+  );
+  const otherOrder = await checkout(other.api, item.id);
+  await expectStatus(
+    await other.api.get(`/api/orders/${otherOrder.order.id}/payment-history`, {
+      params: { before: paid.id },
+    }),
+    404,
+  );
+});
+
+test('paginates through numbered attempts and legacy attempts with a stable cursor', async ({
+  account,
+  db,
+  product,
+}) => {
+  const customer = await account('Many attempts buyer');
+  const { order, payment } = await checkout(
+    customer.api,
+    (await product('Many attempts item')).id,
+  );
+  const checkoutPayment = await db.payment.findUniqueOrThrow({
+    where: { id: payment.id },
+  });
+  const makeFailedAttempt = (attempt: number) => ({
+    orderId: order.id,
+    provider: 'MOCK' as const,
+    method: 'WALLET' as const,
+    status: 'FAILED' as const,
+    currency: 'VND',
+    amount: checkoutPayment.amount,
+    expiresAt: checkoutPayment.expiresAt,
+    attempt,
+    externalPaymentId: `mock_${randomUUID()}`,
+  });
+  await db.payment.update({
+    where: { id: payment.id },
+    data: { status: 'FAILED' },
+  });
+  await db.payment.createMany({
+    data: Array.from({ length: 24 }, (_, index) =>
+      makeFailedAttempt(index + 2),
+    ),
+  });
+  const legacy = await db.payment.create({
+    data: {
+      orderId: order.id,
+      provider: 'MOMO',
+      method: 'WALLET',
+      status: 'FAILED',
+      amount: checkoutPayment.amount,
+    },
+  });
+
+  const detail = await customer.api.get(`/api/orders/${order.id}`);
+  await expectStatus(detail, 200);
+  const { paymentHistory, payments } = await detail.json();
+  const firstPageNumbers = Array.from({ length: 20 }, (_, index) => 25 - index);
+  expect(
+    paymentHistory.attempts.map((row: { attempt: number }) => row.attempt),
+  ).toEqual(firstPageNumbers);
+  expect(payments[0].id).toBe(paymentHistory.attempts[0].id);
+  expect(paymentHistory.nextCursor).toBe(paymentHistory.attempts.at(-1).id);
+
+  await db.payment.create({ data: makeFailedAttempt(26) });
+  const older = await customer.api.get(
+    `/api/orders/${order.id}/payment-history`,
+    {
+      params: { before: paymentHistory.nextCursor },
+    },
+  );
+  await expectStatus(older, 200);
+  const secondPage = await older.json();
+  expect(
+    secondPage.attempts.map((row: { attempt: number | null }) => row.attempt),
+  ).toEqual([5, 4, 3, 2, 1, null]);
+  expect(secondPage.attempts.at(-1).id).toBe(legacy.id);
+  expect(secondPage.nextCursor).toBeNull();
+
+  const end = await customer.api.get(
+    `/api/orders/${order.id}/payment-history`,
+    {
+      params: { before: legacy.id },
+    },
+  );
+  await expectStatus(end, 200);
+  expect(await end.json()).toEqual({ attempts: [], nextCursor: null });
+});
+
 test('serializes cancellation and success with consistent stock and voucher results', async ({
   account,
   product,
@@ -453,6 +630,118 @@ test('recovers an undelivered committed outcome through the scheduler', async ({
   expect(
     await db.paymentTransaction.count({ where: { paymentId: payment.id } }),
   ).toBe(1);
+});
+
+test('passes 50 repeatedly failing orders, releases reservations once across workers, and retries the failures', async ({
+  account,
+  app,
+  db,
+  product,
+  voucher,
+}) => {
+  await app.get(PaymentReconciler).onModuleDestroy();
+  const customer = await account('Reconciliation buyer');
+  const item = await product('Reserved stock');
+  const discount = await voucher('FAIRMOCK', {
+    usageLimit: 1,
+    perUserLimit: 1,
+  });
+  const { order, payment } = await checkout(
+    customer.api,
+    item.id,
+    discount.code,
+  );
+  const oldDeadline = new Date(Date.now() - 60_000);
+  const blocked = Array.from({ length: 50 }, (_, index) => ({
+    id: randomUUID(),
+    orderNumber: `BLOCKED-${index}`,
+    userId: customer.id,
+    subtotalAmount: 1,
+    totalAmount: 1,
+    recipientName: 'Test customer',
+    recipientPhone: '0900000000',
+    shippingAddress: 'Test address',
+    paymentDeadline: oldDeadline,
+  }));
+  await db.order.createMany({ data: blocked });
+  await db.payment.createMany({
+    data: blocked.map(({ id }) => ({
+      orderId: id,
+      method: 'WALLET',
+      provider: 'MOCK',
+      attempt: 1,
+      externalPaymentId: `mock_${id}`,
+      expiresAt: oldDeadline,
+      amount: 1,
+    })),
+  });
+  await db.order.update({
+    where: { id: order.id },
+    data: { paymentDeadline: new Date(Date.now() - 1000) },
+  });
+
+  const service = app.get(PaymentService);
+  const first = new PaymentReconciler(db, service);
+  const second = new PaymentReconciler(db, service);
+  await db.$executeRaw`ALTER TABLE orders ADD CONSTRAINT test_block_expiration CHECK (status <> 'canceled' OR order_number NOT LIKE 'BLOCKED-%') NOT VALID`;
+  try {
+    await Promise.all([first.reconcileBatch(), second.reconcileBatch()]);
+    expect(
+      await db.order.findUnique({ where: { id: order.id } }),
+    ).toMatchObject({
+      paymentStatus: 'PENDING',
+    });
+    await Promise.all([first.reconcileBatch(), second.reconcileBatch()]);
+    expect(
+      await db.order.findUnique({ where: { id: order.id } }),
+    ).toMatchObject({
+      status: 'CANCELED',
+      paymentStatus: 'EXPIRED',
+    });
+    expect(
+      await db.payment.findUnique({ where: { id: payment.id } }),
+    ).toMatchObject({
+      status: 'EXPIRED',
+    });
+    expect(
+      await db.inventoryMovement.count({
+        where: { referenceId: order.id, movementType: 'CANCELLATION' },
+      }),
+    ).toBe(1);
+    expect(
+      await db.inventoryItem.findUnique({ where: { productId: item.id } }),
+    ).toMatchObject({
+      stockQuantity: 5,
+    });
+    expect(
+      await db.voucherRedemption.findUnique({ where: { orderId: order.id } }),
+    ).toMatchObject({
+      releasedAt: expect.any(Date),
+    });
+    expect(
+      await db.orderStatusHistory.count({ where: { orderId: order.id } }),
+    ).toBe(1);
+
+    await first.reconcileBatch();
+    expect(
+      await db.order.count({
+        where: { orderNumber: { startsWith: 'BLOCKED-' }, status: 'PENDING' },
+      }),
+    ).toBe(50);
+  } finally {
+    await db.$executeRaw`ALTER TABLE orders DROP CONSTRAINT test_block_expiration`;
+  }
+  await first.reconcileBatch();
+  await first.reconcileBatch();
+  expect(
+    await db.order.count({
+      where: {
+        orderNumber: { startsWith: 'BLOCKED-' },
+        paymentStatus: 'EXPIRED',
+      },
+    }),
+  ).toBe(50);
+  await checkout(customer.api, item.id, discount.code);
 });
 
 test('rolls back the webhook receipt and payment status if charge recording fails', async ({

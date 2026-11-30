@@ -21,6 +21,16 @@ test.describe('Order lifecycle and supported payment behavior', () => {
     await expectStatus(checkout, 201);
     const { order } = await checkout.json();
 
+    const detail = await customer.api.get(`/api/orders/${order.id}`);
+    await expectStatus(detail, 200);
+    expect(await detail.json()).toMatchObject({
+      id: order.id,
+      status: 'PENDING',
+      paymentStatus: 'PENDING',
+      payments: [],
+      paymentHistory: { attempts: [], nextCursor: null },
+    });
+
     const response = await customer.api.post(`/api/orders/${order.id}/cancel`, {
       data: { reason: 'Changed my mind' },
     });
