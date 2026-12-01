@@ -10,7 +10,8 @@ import { CheckoutService } from './checkout.service';
 import { CheckoutCartValidator } from './checkout-cart.validator';
 import { CheckoutTotalsService } from './checkout-totals.service';
 import { CheckoutOrderFactory } from './checkout-order.factory';
-import { CheckoutPaymentFactory } from './checkout-payment.factory';
+import { PaymentAttemptService } from '../payments/payment-attempt.service';
+import { MockPaymentProvider } from '../payments/mock-payment.provider';
 import { VoucherService } from '../vouchers/voucher.service';
 
 function createProduct(overrides: Record<string, unknown> = {}) {
@@ -72,7 +73,6 @@ function createService() {
     createOrder: jest.fn(),
     createOrderItems: jest.fn(),
     claimCartForCheckout: jest.fn().mockResolvedValue({ count: 1 }),
-    createPayment: jest.fn(),
   };
   const transactionService = {
     runSerializable: jest.fn((cb) => cb(tx)),
@@ -91,7 +91,12 @@ function createService() {
     voucherService as unknown as VoucherService,
   );
   const checkoutOrderFactory = new CheckoutOrderFactory();
-  const checkoutPaymentFactory = new CheckoutPaymentFactory();
+  const deadline = new Date(Date.now() + 900_000);
+  const mockPaymentProvider = {
+    enabled: true,
+    deadline: jest.fn(() => deadline),
+  };
+  const paymentAttempts = { create: jest.fn() };
 
   const service = new CheckoutService(
     checkoutRepository as unknown as CheckoutRepository,
@@ -100,14 +105,18 @@ function createService() {
     checkoutCartValidator,
     checkoutTotalsService,
     checkoutOrderFactory,
-    checkoutPaymentFactory,
+    paymentAttempts as unknown as PaymentAttemptService,
     voucherService as unknown as VoucherService,
+    mockPaymentProvider as unknown as MockPaymentProvider,
   );
 
   return {
     service,
     checkoutRepository,
     transactionService,
+    paymentAttempts,
+    mockPaymentProvider,
+    deadline,
     inventoryService,
     voucherService,
     tx,
@@ -238,6 +247,7 @@ describe('CheckoutService', () => {
       const {
         service,
         checkoutRepository,
+        paymentAttempts,
         transactionService,
         inventoryService,
         tx,
@@ -291,52 +301,59 @@ describe('CheckoutService', () => {
         'cart-id',
         tx,
       );
-      expect(checkoutRepository.createPayment).not.toHaveBeenCalled();
+      expect(paymentAttempts.create).not.toHaveBeenCalled();
     });
 
-    it('creates payment record and returns paymentUrl for MOMO and VNPAY', async () => {
-      for (const paymentProvider of [
-        CheckoutPaymentProvider.MOMO,
-        CheckoutPaymentProvider.VNPAY,
-      ]) {
-        const { service, checkoutRepository } = createService();
+    it.each(
+      Object.values(CheckoutPaymentProvider).filter(
+        (provider) => provider !== CheckoutPaymentProvider.COD,
+      ),
+    )(
+      'initializes and returns the demo payment session for %s',
+      async (provider) => {
+        const { service, checkoutRepository, paymentAttempts, deadline, tx } =
+          createService();
         const order = {
           id: 'order-id',
           orderNumber: 'ORD-123',
           totalAmount: 230000,
         };
         const payment = { id: 'payment-id', status: 'PENDING' };
-
+        const paymentUrl = '/payment/mock/payment-id';
         checkoutRepository.findActiveCartWithItems.mockResolvedValue(
           createCart(),
         );
         checkoutRepository.createOrder.mockResolvedValue(order);
-        checkoutRepository.createOrderItems.mockResolvedValue({ count: 1 });
-        checkoutRepository.createPayment.mockResolvedValue(payment);
+        paymentAttempts.create.mockResolvedValue({ payment, paymentUrl });
 
-        const result = await service.createOrderFromCart(
-          'user-id',
-          createCheckoutDto(paymentProvider),
+        await expect(
+          service.createOrderFromCart('user-id', createCheckoutDto(provider)),
+        ).resolves.toMatchObject({ order, payment, paymentUrl });
+        expect(checkoutRepository.createOrder).toHaveBeenCalledWith(
+          expect.objectContaining({ paymentDeadline: deadline }),
+          tx,
         );
-
-        expect(result).toMatchObject({
+        expect(paymentAttempts.create).toHaveBeenCalledWith(
           order,
-          payment,
-          paymentUrl: expect.stringContaining(
-            paymentProvider === CheckoutPaymentProvider.MOMO
-              ? 'mock.momo.vn'
-              : 'mock.vnpay.vn',
-          ),
-        });
-        expect(checkoutRepository.createPayment).toHaveBeenCalledWith(
-          expect.objectContaining({
-            provider: paymentProvider,
-            status: 'PENDING',
-            amount: 230000,
-          }),
-          expect.anything(),
+          deadline,
+          1,
+          tx,
         );
-      }
+      },
+    );
+
+    it('rejects demo checkout before touching the cart when payment is disabled', async () => {
+      const { service, checkoutRepository, mockPaymentProvider } =
+        createService();
+      mockPaymentProvider.enabled = false;
+      const dto = createCheckoutDto(CheckoutPaymentProvider.MOCK);
+      await expect(service.validateCheckout('user-id', dto)).rejects.toThrow(
+        UnprocessableEntityException,
+      );
+      await expect(service.createOrderFromCart('user-id', dto)).rejects.toThrow(
+        UnprocessableEntityException,
+      );
+      expect(checkoutRepository.findActiveCartWithItems).not.toHaveBeenCalled();
     });
 
     it('recalculates voucher totals and creates redemption inside the transaction', async () => {
@@ -477,7 +494,8 @@ describe('CheckoutService', () => {
     });
 
     it('returns a business-rule error when the voucher limit is reached', async () => {
-      const { service, checkoutRepository, voucherService } = createService();
+      const { service, checkoutRepository, paymentAttempts, voucherService } =
+        createService();
       checkoutRepository.findActiveCartWithItems.mockResolvedValue(
         createCart(),
       );
@@ -505,7 +523,7 @@ describe('CheckoutService', () => {
       });
 
       expect(voucherService.createVoucherRedemption).not.toHaveBeenCalled();
-      expect(checkoutRepository.createPayment).not.toHaveBeenCalled();
+      expect(paymentAttempts.create).not.toHaveBeenCalled();
     });
 
     it('propagates voucher redemption failure after claiming the cart', async () => {
@@ -544,8 +562,12 @@ describe('CheckoutService', () => {
     });
 
     it('rejects checkout when another request already claimed the cart', async () => {
-      const { service, checkoutRepository, inventoryService, tx } =
-        createService();
+      const {
+        service,
+        checkoutRepository,
+        inventoryService,
+        tx,
+      } = createService();
       checkoutRepository.findActiveCartWithItems.mockResolvedValue(
         createCart(),
       );

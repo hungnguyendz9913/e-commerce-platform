@@ -24,6 +24,7 @@ import {
 } from '@e-commerce-platform/types';
 import { OrderStatusHistoryRepository } from './order-status-history.repository';
 import { InventoryService } from '../inventory/inventory.service';
+import { PaymentReservationService } from '../payments/payment-reservation.service';
 
 @Injectable()
 export class OrderService {
@@ -32,6 +33,7 @@ export class OrderService {
     private readonly transactionService: TransactionService,
     private readonly orderStatusHistoryRepository: OrderStatusHistoryRepository,
     private readonly inventoryService: InventoryService,
+    private readonly paymentReservations: PaymentReservationService,
   ) {}
 
   async getMyOrderDetail(userId: string, orderId: string) {
@@ -42,6 +44,12 @@ export class OrderService {
     }
 
     return order;
+  }
+
+  async getMyOrderPaymentHistory(userId: string, orderId: string, before: string) {
+    const page = await this.orderRepository.getMyOrderPaymentHistory(userId, orderId, before);
+    if (!page) throw new NotFoundException('Order or payment attempt not found');
+    return page;
   }
 
   async getMyOrderList(userId: string, query: ListOrdersQueryDto) {
@@ -184,6 +192,7 @@ export class OrderService {
     cancelOrderDto: CancelOrderDto,
   ) {
     return this.transactionService.run(async (transaction) => {
+      await this.orderRepository.lockOrder(orderId, transaction);
       const order = await this.orderRepository.findOrderByIdWithItems(
         orderId,
         transaction,
@@ -209,7 +218,13 @@ export class OrderService {
   }
 
   private async executeCancelOrder(
-    order: Prisma.OrderGetPayload<{ include: { items: true } }>,
+    order: {
+      id: string;
+      status: OrderStatus;
+      paymentStatus: string;
+      payments: { id: string }[];
+      items: { productId: string; quantity: number }[];
+    },
     note: string,
     changedByUserId: string,
     transaction: TransactionClient,
@@ -217,6 +232,11 @@ export class OrderService {
     const cancelableStatuses = this.getCancelableStatuses();
 
     this.assertOrderCanBeCanceled(order.status);
+    if (order.payments?.length && order.paymentStatus === 'SUCCEEDED') {
+      throw new UnprocessableEntityException(
+        'A paid online order requires a refund',
+      );
+    }
 
     const canceledOrder =
       await this.orderRepository.updateOrderStatusWhenCurrentStatusIn(
@@ -247,6 +267,14 @@ export class OrderService {
       transaction,
     );
 
+    if (order.payments?.length) {
+      return (
+        (await this.paymentReservations.cancelOrderPayment(
+          order.id,
+          transaction,
+        )) ?? canceledOrder
+      );
+    }
     return canceledOrder;
   }
 
@@ -412,6 +440,7 @@ export class OrderService {
     adminId: string,
   ) {
     return this.transactionService.run(async (transaction) => {
+      await this.orderRepository.lockOrder(orderId, transaction);
       const currentOrder = await this.orderRepository.findOrderByIdWithItems(
         orderId,
         transaction,
@@ -429,6 +458,15 @@ export class OrderService {
           dto.note ?? 'Admin canceled order',
           adminId,
           transaction,
+        );
+      }
+      if (
+        currentOrder.payments?.length &&
+        (currentOrder.paymentStatus !== 'SUCCEEDED' ||
+          dto.status === OrderStatus.REFUNDED)
+      ) {
+        throw new UnprocessableEntityException(
+          'Online order status requires the corresponding payment outcome',
         );
       }
       return await this.executeStatusUpdate(

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { OrderService } from './order.service';
 import { type AuthenticatedUser, CurrentUser, Roles, RolesGuard } from '@e-commerce-platform/api-common';
 import { CancelOrderDto, ListOrdersQueryDto } from '@e-commerce-platform/api-contracts';
@@ -21,8 +21,17 @@ export class OrderController {
     return this.orderService.getMyOrderDetail(user.userId, id);
   }
 
+  @Get(':id/payment-history')
+  getMyOrderPaymentHistory(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('before', ParseUUIDPipe) before: string,
+  ) {
+    return this.orderService.getMyOrderPaymentHistory(user.userId, id, before);
+  }
+
   @Post(':id/cancel')
-  cancelMyOrder(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Body() cancelOrderDto: CancelOrderDto) {
+  cancelMyOrder(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string, @Body() cancelOrderDto: CancelOrderDto) {
     return this.orderService.cancelMyOrder(user.userId, id, cancelOrderDto);
   }
 }

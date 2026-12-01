@@ -60,10 +60,4 @@ export class CheckoutRepository {
     });
   }
 
-  createPayment(
-    data: Prisma.PaymentCreateArgs['data'],
-    client: DbClient = this.databaseService,
-  ) {
-    return client.payment.create({ data });
-  }
 }

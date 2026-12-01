@@ -8,10 +8,10 @@ import { VoucherModule } from '../vouchers/voucher.module';
 import { CheckoutCartValidator } from './checkout-cart.validator';
 import { CheckoutTotalsService } from './checkout-totals.service';
 import { CheckoutOrderFactory } from './checkout-order.factory';
-import { CheckoutPaymentFactory } from './checkout-payment.factory';
+import { PaymentModule } from '../payments/payment.module';
 
 @Module({
-  imports: [AuthModule, InventoryModule, VoucherModule],
+  imports: [AuthModule, InventoryModule, VoucherModule, PaymentModule],
   controllers: [CheckoutController],
   providers: [
     CheckoutService,
@@ -19,7 +19,6 @@ import { CheckoutPaymentFactory } from './checkout-payment.factory';
     CheckoutCartValidator,
     CheckoutTotalsService,
     CheckoutOrderFactory,
-    CheckoutPaymentFactory,
   ],
 })
 export class CheckoutModule {}

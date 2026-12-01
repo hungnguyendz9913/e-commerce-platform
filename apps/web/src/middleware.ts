@@ -105,5 +105,6 @@ export const config = {
     "/cart/:path*",
     "/checkout/:path*",
     "/payment-result/:path*",
+    "/payment/mock/:path*",
   ],
 };

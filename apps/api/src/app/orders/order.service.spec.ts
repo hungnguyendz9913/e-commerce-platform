@@ -9,6 +9,7 @@ import { InventoryService } from '../inventory/inventory.service';
 import { OrderRepository } from './order.repository';
 import { OrderStatusHistoryRepository } from './order-status-history.repository';
 import { OrderService } from './order.service';
+import { PaymentReservationService } from '../payments/payment-reservation.service';
 
 function createOrder(overrides: Record<string, unknown> = {}) {
   return {
@@ -29,9 +30,11 @@ function createService() {
   const transaction = { id: 'transaction-client' };
   const orderRepository = {
     getMyOrderDetail: jest.fn(),
+    getMyOrderPaymentHistory: jest.fn(),
     listOrders: jest.fn(),
     listAdminOrders: jest.fn(),
     getAdminOrderDetail: jest.fn(),
+    lockOrder: jest.fn(),
     findOrderByIdWithItems: jest.fn(),
     getOrderById: jest.fn(),
     updateOrderStatus: jest.fn(),
@@ -53,6 +56,7 @@ function createService() {
       transactionService as unknown as TransactionService,
       orderStatusHistoryRepository as unknown as OrderStatusHistoryRepository,
       inventoryService as unknown as InventoryService,
+      { cancelOrderPayment: jest.fn() } as unknown as PaymentReservationService,
     ),
     orderRepository,
     transactionService,
@@ -84,6 +88,18 @@ describe('OrderService', () => {
     await expect(
       service.getMyOrderDetail('customer-id', 'missing-order-id'),
     ).rejects.toThrow(NotFoundException);
+  });
+
+  it('returns payment history for the current customer and rejects unmatched order cursors', async () => {
+    const { service, orderRepository } = createService();
+    const page = { attempts: [], nextCursor: null };
+    orderRepository.getMyOrderPaymentHistory
+      .mockResolvedValueOnce(page)
+      .mockResolvedValueOnce(null);
+
+    await expect(service.getMyOrderPaymentHistory('customer-id', 'order-id', 'cursor')).resolves.toBe(page);
+    expect(orderRepository.getMyOrderPaymentHistory).toHaveBeenCalledWith('customer-id', 'order-id', 'cursor');
+    await expect(service.getMyOrderPaymentHistory('customer-id', 'another-order', 'cursor')).rejects.toThrow(NotFoundException);
   });
 
   it('should cancel a pending customer order with history and inventory restoration', async () => {

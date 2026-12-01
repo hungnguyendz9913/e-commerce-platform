@@ -676,66 +676,9 @@ The inventory design must prevent two customers from buying the same final stock
 
 # 12. Payment Integration Design
 
-## 12.1 Payment Gateway Adapter Pattern
+The NestJS payment module hosts a `PaymentProvider` adapter and a demo-only `MockPaymentProvider`. Checkout creates the first attempt with order, stock, and voucher writes in one transaction. Verified provider messages and reconciliation share an order lock and apply the receipt, payment and order status changes atomically. The storefront reads status through the authenticated API.
 
-```mermaid
-classDiagram
-    class PaymentService {
-      +createPayment(orderId, method)
-      +getPaymentStatus(paymentId)
-      +handleWebhook(payload, headers)
-    }
-
-    class PaymentGatewayAdapter {
-      <<interface>>
-      +createPayment(request)
-      +verifyWebhook(payload, headers)
-      +parseWebhook(payload)
-    }
-
-    class StripeAdapter
-    class PayPalAdapter
-    class VNPayAdapter
-    class MoMoAdapter
-
-    PaymentService --> PaymentGatewayAdapter
-    PaymentGatewayAdapter <|.. StripeAdapter
-    PaymentGatewayAdapter <|.. PayPalAdapter
-    PaymentGatewayAdapter <|.. VNPayAdapter
-    PaymentGatewayAdapter <|.. MoMoAdapter
-```
-
-## 12.2 Payment Webhook Flow
-
-```mermaid
-sequenceDiagram
-    participant Gateway as Payment Gateway
-    participant API as NestJS API
-    participant Payment as PaymentService
-    participant Order as OrderService
-    participant DB as Database
-    participant EventBus as Event Bus
-
-    Gateway->>API: POST /payments/webhook
-    API->>Payment: Verify signature
-    Payment->>Payment: Parse event
-    Payment->>DB: Check idempotency
-    Payment->>DB: Update payment status
-    Payment->>Order: Update order payment status
-    Payment->>DB: Store webhook event
-    Payment->>EventBus: Publish PaymentUpdated
-    API-->>Gateway: 200 OK
-```
-
-## 12.3 Payment Security Rules
-
-1. Webhook signature must be verified before processing.
-2. Client-side payment result must not be trusted as final confirmation.
-3. Payment webhook events must be idempotent.
-4. Secrets must be loaded from environment variables or secret storage.
-5. Full card information must never be stored by the platform.
-
----
+The [payment architecture](payments.md) describes state transitions, the checkout sequence, signature handling, concurrency and how to add an external adapter.
 
 # 13. Event-driven Design
 
@@ -903,8 +846,9 @@ flowchart TD
 | :------------------------- | :------------------------------------------ |
 | `DATABASE_URL`             | Database connection string.                 |
 | `JWT_SECRET`               | Authentication token secret if JWT is used. |
-| `PAYMENT_GATEWAY_SECRET`   | Secret for payment gateway API.             |
-| `PAYMENT_WEBHOOK_SECRET`   | Secret used to verify webhook signatures.   |
+| `PAYMENT_MOCK_ENABLED` | Explicit demo or test opt-in. Defaults to false. |
+| `PAYMENT_MOCK_SIGNING_SECRET` | API-only 32-byte hex signing secret. |
+| `PAYMENT_MOCK_TTL_SECONDS` | Shared checkout deadline in seconds. Defaults to 900. |
 | `NEXT_PUBLIC_API_BASE_URL` | Public frontend API base URL.               |
 | `NODE_ENV`                 | Runtime environment.                        |
 

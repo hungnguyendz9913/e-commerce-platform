@@ -272,7 +272,7 @@ test.describe('Commerce transactions with overlapping PostgreSQL writes', () => 
       expect(await db.voucherRedemption.count()).toBe(1);
       expect(
         await db.payment.count({
-          where: { provider: 'MOMO', status: 'PENDING' },
+          where: { provider: 'MOCK', status: 'PENDING' },
         }),
       ).toBe(1);
     });

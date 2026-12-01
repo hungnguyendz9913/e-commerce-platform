@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import AddToCartButton from "../src/components/commerce/add-to-cart-button";
 import { addCartItem } from "../src/lib/commerce/cart";
 import { buildCheckoutPayload, deliveryFormToPayload } from "../src/lib/commerce/checkout";
@@ -9,18 +9,17 @@ import {
   normalizeCheckoutResult,
   normalizeCheckoutSummary,
 } from "../src/lib/commerce/normalizers";
-import { paymentResultFromSearchParams } from "../src/lib/commerce/payment-result";
+import PaymentResultPage from "../src/app/payment-result/page";
+import PaymentSessionClient from "../src/components/commerce/payment-session-client";
 import { CHECKOUT_PAYMENT_PROVIDERS } from "../src/lib/commerce/types";
 
 const push = jest.fn();
 const refresh = jest.fn();
+const router = { push, refresh, replace: jest.fn() };
 
 jest.mock("next/navigation", () => ({
   usePathname: () => "/products/p1",
-  useRouter: () => ({
-    push,
-    refresh,
-  }),
+  useRouter: () => router,
   useSearchParams: () => new URLSearchParams("color=blue"),
 }));
 
@@ -80,7 +79,7 @@ describe("commerce service mapping", () => {
   });
 
   it("uses only backend-supported payment provider values", () => {
-    expect(CHECKOUT_PAYMENT_PROVIDERS).toEqual(["COD", "MOMO", "VNPAY"]);
+    expect(CHECKOUT_PAYMENT_PROVIDERS).toEqual(["COD", "MOCK"]);
     expect(
       buildCheckoutPayload(
         {
@@ -92,11 +91,11 @@ describe("commerce service mapping", () => {
           city: "TP.HCM",
           country: "Viet Nam",
         },
-        "MOMO",
+        "MOCK",
         " SALE10 ",
       ),
     ).toMatchObject({
-      paymentProvider: "MOMO",
+      paymentProvider: "MOCK",
       voucherCode: "SALE10",
     });
   });
@@ -123,28 +122,32 @@ describe("commerce service mapping", () => {
         {
           order: { id: "order-1", orderNumber: "ORD-1" },
           payment: { id: "pay-1", status: "PENDING" },
-          paymentUrl: "https://mock.momo.vn/pay?orderId=order-1",
+          paymentUrl: "/payment/mock/pay-1",
         },
-        "MOMO",
+        "MOCK",
       ),
     ).toMatchObject({
       orderId: "order-1",
       orderNumber: "ORD-1",
       paymentId: "pay-1",
-      paymentProvider: "MOMO",
-      paymentUrl: "https://mock.momo.vn/pay?orderId=order-1",
+      paymentProvider: "MOCK",
+      paymentUrl: "/payment/mock/pay-1",
     });
   });
 
-  it("documents missing live payment status as pending instead of faking success", () => {
-    const result = paymentResultFromSearchParams({
-      status: undefined,
-      orderId: "order-1",
-      paymentProvider: "VNPAY",
+  it("ignores a success query parameter and loads the status from the backend", async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: "pay-1", status: "PENDING", orderPaymentStatus: "PENDING" }),
     });
-
-    expect(result.status).toBe("pending");
-    expect(result.message).toContain("chưa có endpoint trạng thái thanh toán");
+    const page = await PaymentResultPage({
+      searchParams: Promise.resolve({ status: "success", paymentId: "pay-1" }),
+    });
+    render(page);
+    expect(await screen.findByRole("heading", { name: "Đang chờ xác nhận thanh toán" })).toBeTruthy();
+    expect(global.fetch).toHaveBeenCalledWith("/api/payments/pay-1/status", expect.anything());
+    expect(screen.queryByRole("heading", { name: "Thanh toán thành công" })).toBeNull();
   });
 
   it("calls cart add API and refreshes cart through the service boundary", async () => {
@@ -254,11 +257,106 @@ describe("add-to-cart entry point", () => {
 
 describe("payment-result states", () => {
   it.each([
-    ["success", "Đặt hàng thành công"],
-    ["failed", "Thanh toán thất bại"],
-    ["canceled", "Thanh toán đã hủy"],
-    ["pending", "Đang chờ xác nhận thanh toán"],
-  ])("maps %s state", (status, title) => {
-    expect(paymentResultFromSearchParams({ status }).title).toBe(title);
+    ["SUCCEEDED", "Thanh toán thành công"],
+    ["FAILED", "Thanh toán thất bại"],
+    ["CANCELED", "Thanh toán đã hủy"],
+    ["PENDING", "Đang chờ xác nhận thanh toán"],
+    ["PROCESSING", "Đang xử lý thanh toán"],
+    ["EXPIRED", "Thanh toán đã hết hạn"],
+  ])("displays the API status %s", async (status, title) => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: "pay-1", status, orderPaymentStatus: status }),
+    });
+    render(<PaymentSessionClient paymentId="pay-1" />);
+    expect(await screen.findByRole("heading", { name: title })).toBeTruthy();
+  });
+
+  it("keeps a failed attempt visible while prioritizing the paid order on reload", async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        id: "pay-1",
+        orderId: "order-1",
+        orderNumber: "ORD-1",
+        orderPaymentStatus: "SUCCEEDED",
+        status: "FAILED",
+        amount: "50000",
+        isLatestAttempt: false,
+        orderPaymentPending: false,
+        canRetry: false,
+        paymentUrl: null,
+      }),
+    });
+    render(<PaymentSessionClient paymentId="pay-1" />);
+
+    expect(await screen.findByRole("heading", { name: "Thanh toán thành công" })).toBeTruthy();
+    expect(screen.getByText("Trạng thái lần thanh toán")).toBeTruthy();
+    expect(screen.getByText("Thanh toán lỗi")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Thử thanh toán lại" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Tiếp tục thanh toán" })).toBeNull();
+  });
+
+  it("polls a historical attempt while a newer one is processing and refreshes on focus", async () => {
+    jest.useFakeTimers();
+    try {
+      const attempt = {
+        id: "pay-1",
+        orderId: "order-1",
+        orderNumber: "ORD-1",
+        status: "FAILED",
+        amount: "50000",
+        isLatestAttempt: false,
+        canRetry: false,
+        paymentUrl: null,
+      };
+      const response = (orderPaymentStatus: string, orderPaymentPending: boolean) => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ ...attempt, orderPaymentStatus, orderPaymentPending }),
+      });
+      global.fetch = jest.fn()
+        .mockResolvedValueOnce(response("PROCESSING", true))
+        .mockResolvedValueOnce(response("SUCCEEDED", false))
+        .mockResolvedValueOnce(response("REFUNDED", false));
+      render(<PaymentSessionClient paymentId="pay-1" />);
+      await act(async () => undefined);
+      expect(screen.getByRole("heading", { name: "Đang xử lý thanh toán" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Thử thanh toán lại" })).toBeNull();
+      expect(screen.queryByRole("link", { name: "Tiếp tục thanh toán" })).toBeNull();
+
+      await act(async () => jest.advanceTimersByTimeAsync(1500));
+      expect(screen.getByRole("heading", { name: "Thanh toán thành công" })).toBeTruthy();
+
+      await act(async () => { window.dispatchEvent(new Event("focus")); });
+      expect(screen.getByRole("heading", { name: "Thanh toán đã hoàn tiền" })).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([
+    ["EXPIRED", "Thanh toán đã hết hạn"],
+    ["CANCELED", "Thanh toán đã hủy"],
+  ])("preserves the historical attempt when the order is %s", async (orderPaymentStatus, title) => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        id: "pay-1",
+        orderNumber: "ORD-1",
+        orderPaymentStatus,
+        status: "FAILED",
+        amount: "50000",
+        canRetry: false,
+      }),
+    });
+    render(<PaymentSessionClient paymentId="pay-1" />);
+
+    expect(await screen.findByRole("heading", { name: title })).toBeTruthy();
+    expect(screen.getByText("Thanh toán lỗi")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Thử thanh toán lại" })).toBeNull();
   });
 });

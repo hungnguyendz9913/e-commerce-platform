@@ -150,7 +150,7 @@ export class VoucherRepository {
     client: DbClient = this.databaseService,
   ) {
     return client.voucherRedemption.count({
-      where: { voucherId },
+      where: { voucherId, releasedAt: null },
     });
   }
 
@@ -160,7 +160,7 @@ export class VoucherRepository {
     client: DbClient = this.databaseService,
   ) {
     return client.voucherRedemption.count({
-      where: { voucherId, userId },
+      where: { voucherId, userId, releasedAt: null },
     });
   }
 

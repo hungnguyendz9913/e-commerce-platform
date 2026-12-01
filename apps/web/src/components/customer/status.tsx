@@ -22,6 +22,8 @@ export const orderStatusLabels: Record<CustomerOrderStatus, { label: string; ton
 
 export const paymentStatusLabels: Record<CustomerPaymentStatus, { label: string; tone: Tone }> = {
   PENDING: { label: "Chờ thanh toán", tone: "amber" },
+  PROCESSING: { label: "Đang xử lý thanh toán", tone: "blue" },
+  EXPIRED: { label: "Thanh toán hết hạn", tone: "red" },
   SUCCEEDED: { label: "Đã thanh toán", tone: "green" },
   FAILED: { label: "Thanh toán lỗi", tone: "red" },
   CANCELED: { label: "Đã hủy", tone: "red" },

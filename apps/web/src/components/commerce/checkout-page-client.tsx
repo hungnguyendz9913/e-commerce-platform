@@ -21,8 +21,7 @@ import { CHECKOUT_PAYMENT_PROVIDERS } from "@/lib/commerce/types";
 
 const PAYMENT_LABELS: Record<CheckoutPaymentProvider, string> = {
   COD: "Thanh toán khi nhận hàng",
-  MOMO: "Ví MoMo",
-  VNPAY: "VNPay",
+  MOCK: "Thanh toán trực tuyến mô phỏng",
 };
 
 const initialDelivery: DeliveryForm = {
@@ -35,7 +34,7 @@ const initialDelivery: DeliveryForm = {
   country: "Việt Nam",
 };
 
-export default function CheckoutPageClient() {
+export default function CheckoutPageClient({ mockPaymentEnabled }: { mockPaymentEnabled: boolean }) {
   const router = useRouter();
   const [cart, setCart] = useState<CartView | null>(null);
   const [summary, setSummary] = useState<CheckoutSummary | null>(null);
@@ -202,22 +201,12 @@ export default function CheckoutPageClient() {
       const result = await createOrder(delivery, paymentProvider, appliedVoucher);
 
       if (result.paymentUrl) {
-        window.location.href = result.paymentUrl;
+        router.push(result.paymentUrl);
         return;
       }
 
-      const params = new URLSearchParams({
-        status: paymentProvider === "COD" ? "success" : "pending",
-        paymentProvider: result.paymentProvider,
-      });
-
-      if (result.orderNumber) {
-        params.set("orderNumber", result.orderNumber);
-      } else if (result.orderId) {
-        params.set("orderId", result.orderId);
-      }
-
-      router.push(`/payment-result?${params.toString()}`);
+      if (!result.orderId) throw new Error("Không thể xác nhận đơn hàng.");
+      router.push(`/payment-result?orderId=${encodeURIComponent(result.orderId)}`);
     } catch (error) {
       setFormError(
         error instanceof Error
@@ -331,9 +320,9 @@ export default function CheckoutPageClient() {
               Phương thức thanh toán
             </h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              {CHECKOUT_PAYMENT_PROVIDERS.map((provider) => (
+              {CHECKOUT_PAYMENT_PROVIDERS.filter((provider) => provider === "COD" || mockPaymentEnabled).map((provider) => (
                 <label
-                  key={provider}
+                  key={provider === "MOCK" ? "Demo" : provider}
                   className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm transition ${
                     paymentProvider === provider
                       ? "border-blue-500 bg-blue-50"
@@ -343,7 +332,7 @@ export default function CheckoutPageClient() {
                   <input
                     type="radio"
                     name="paymentProvider"
-                    value={provider}
+                    value={provider === "MOCK" ? "Demo" : provider}
                     checked={paymentProvider === provider}
                     onChange={() => {
                       setPaymentProvider(provider);
@@ -354,7 +343,7 @@ export default function CheckoutPageClient() {
                   />
                   <span>
                     <span className="block font-semibold text-slate-900">
-                      {provider}
+                      {provider === "MOCK" ? "Demo" : provider}
                     </span>
                     <span className="text-slate-500">{PAYMENT_LABELS[provider]}</span>
                   </span>

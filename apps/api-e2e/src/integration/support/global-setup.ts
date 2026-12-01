@@ -39,6 +39,8 @@ export default async function prepareDatabase(config: FullConfig) {
     process.env.DATABASE_URL = connectionString;
     process.env.JWT_SECRET = randomBytes(32).toString('hex');
     process.env.NODE_ENV = 'test';
+    process.env.PAYMENT_MOCK_ENABLED = 'true';
+    process.env.PAYMENT_MOCK_SIGNING_SECRET = randomBytes(32).toString('hex');
 
     const prismaCli = resolve(
       dirname(require.resolve('prisma/package.json')),

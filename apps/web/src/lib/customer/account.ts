@@ -4,6 +4,7 @@ import {
   normalizeCustomerAddresses,
   normalizeCustomerOrderDetail,
   normalizeCustomerOrderList,
+  normalizeCustomerPaymentHistory,
   normalizeCustomerProfile,
 } from "./normalizers";
 import type {
@@ -63,6 +64,15 @@ export async function getCustomerOrders(query: CustomerOrderListQuery = {}) {
 export async function getCustomerOrderDetail(orderId: string) {
   return normalizeCustomerOrderDetail(
     await commerceFetch<unknown>(`/api/customer/orders/${encodeURIComponent(orderId)}`),
+  );
+}
+
+export async function getCustomerPaymentHistory(orderId: string, before: string) {
+  const query = new URLSearchParams({ before });
+  return normalizeCustomerPaymentHistory(
+    await commerceFetch<unknown>(
+      `/api/customer/orders/${encodeURIComponent(orderId)}/payment-history?${query}`,
+    ),
   );
 }
 

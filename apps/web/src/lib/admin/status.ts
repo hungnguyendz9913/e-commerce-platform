@@ -48,6 +48,8 @@ export const orderStatusMap: Record<string, AdminStatusPresentation> = {
 
 export const paymentStatusMap: Record<string, AdminStatusPresentation> = {
   PENDING: { label: "Chờ thanh toán", tone: "amber" },
+  PROCESSING: { label: "Đang xử lý", tone: "blue" },
+  EXPIRED: { label: "Hết hạn", tone: "red" },
   SUCCEEDED: { label: "Thành công", tone: "green" },
   PAID: { label: "Đã thanh toán", tone: "green" },
   FAILED: { label: "Thất bại", tone: "red" },

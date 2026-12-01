@@ -117,3 +117,49 @@ The system SHALL enforce allowed order status transitions.
 - GIVEN an order is delivered
 - WHEN an admin attempts to move it back to pending
 - THEN the system rejects the transition with a business rule violation.
+
+### Requirement: Online payment and fulfillment consistency
+
+The system SHALL serialize cancellation, payment finalization, expiration, and fulfillment changes against the order. Cancellation or expiration of an unpaid simulated online order SHALL release its stock and voucher reservation once.
+
+#### Scenario: Payment succeeds before order cancellation
+
+- GIVEN a verified payment success wins the order transaction
+- WHEN the order is subsequently canceled through normal order management
+- THEN the operation is rejected pending a refund workflow.
+
+#### Scenario: Expiration closes an unpaid order
+
+- GIVEN the checkout deadline is reached without a successful eligible outcome
+- WHEN reconciliation runs
+- THEN it closes the order and releases the reservation in the same transaction.
+
+### Requirement: Customer payment attempt history
+
+Customer order detail SHALL include a bounded first page of read-only online payment attempts. The authenticated owner SHALL be able to request older attempts. Attempts SHALL include the attempt number where recorded, method, status, amount, currency, creation time, expiration when applicable, a successful charge reference when available, and relevant status transitions without internal audit data.
+
+#### Scenario: Customer views a paid order with a failed attempt
+
+- GIVEN a customer owns an order with a failed attempt and a successful retry
+- WHEN the customer opens the order detail
+- THEN the system returns the newest attempt first and identifies it as the latest
+- AND the failed attempt remains visible with its recorded status.
+
+#### Scenario: Customer requests an older page
+
+- GIVEN more attempts exist than the first page can include
+- WHEN the customer requests older attempts using the returned cursor
+- THEN the system returns a bounded page without repeating the newest attempts
+- AND rejects a cursor that does not belong to the requested customer's order.
+
+#### Scenario: Customer views another customer's order or payment attempts
+
+- GIVEN the order belongs to another customer
+- WHEN the customer requests its payment history
+- THEN the system denies access without returning attempt details.
+
+#### Scenario: Customer views a COD order
+
+- GIVEN a customer owns a COD order
+- WHEN the customer opens the order detail
+- THEN the existing COD status and order details are available.

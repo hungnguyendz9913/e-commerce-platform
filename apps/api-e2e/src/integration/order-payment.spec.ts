@@ -21,6 +21,16 @@ test.describe('Order lifecycle and supported payment behavior', () => {
     await expectStatus(checkout, 201);
     const { order } = await checkout.json();
 
+    const detail = await customer.api.get(`/api/orders/${order.id}`);
+    await expectStatus(detail, 200);
+    expect(await detail.json()).toMatchObject({
+      id: order.id,
+      status: 'PENDING',
+      paymentStatus: 'PENDING',
+      payments: [],
+      paymentHistory: { attempts: [], nextCursor: null },
+    });
+
     const response = await customer.api.post(`/api/orders/${order.id}/cancel`, {
       data: { reason: 'Changed my mind' },
     });
@@ -135,8 +145,8 @@ test.describe('Order lifecycle and supported payment behavior', () => {
     ).toMatchObject({ stockQuantity: 2 });
   });
 
-  for (const paymentProvider of ['MOMO', 'VNPAY'] as const) {
-    test(`creates a pending ${paymentProvider} placeholder payment for the persisted order total`, async ({
+  for (const paymentProvider of ['MOCK', 'MOMO', 'VNPAY'] as const) {
+    test(`creates a pending ${paymentProvider} demo payment for the persisted order total`, async ({
       account,
       db,
       product,
@@ -156,23 +166,29 @@ test.describe('Order lifecycle and supported payment behavior', () => {
       });
       expect(payment).toMatchObject({
         orderId: order.id,
-        provider: paymentProvider,
+        provider: 'MOCK',
         method: 'WALLET',
         status: 'PENDING',
         amount: '220000',
         currency: 'VND',
       });
-      expect(new URL(paymentUrl).hostname).toBe(
-        `mock.${paymentProvider.toLowerCase()}.vn`,
-      );
-      expect(new URL(paymentUrl).searchParams.get('orderId')).toBe(order.id);
+      expect(paymentUrl).toBe(`/payment/mock/${payment.id}`);
+      expect(payment).toMatchObject({
+        attempt: 1,
+        externalPaymentId: expect.stringMatching(/^mock_/),
+      });
+      expect(
+        await db.mockPaymentSession.findUnique({
+          where: { paymentId: payment.id },
+        }),
+      ).toMatchObject({ outcome: null });
       const persisted = await db.payment.findMany({
         where: { orderId: order.id },
       });
       expect(persisted).toHaveLength(1);
       expect(persisted[0]).toMatchObject({
         id: payment.id,
-        provider: paymentProvider,
+        provider: 'MOCK',
         status: 'PENDING',
       });
       expect(persisted[0].amount.toNumber()).toBe(220_000);

@@ -25,6 +25,8 @@ import {
   type OrderServiceMock,
 } from './helpers';
 
+const historyPath = `/api/orders/${orderIds.pending}/payment-history`;
+
 test.describe('Order API', () => {
   let app: INestApplication;
   let api: APIRequestContext;
@@ -77,8 +79,9 @@ test.describe('Order API', () => {
   });
 
   test('GET /orders/{orderId} returns the authenticated customer order detail', async () => {
+    const paymentHistory = { attempts: [], nextCursor: null };
     orderService.getMyOrderDetail.mockResolvedValue({
-      data: orderDetailFixture,
+      data: { ...orderDetailFixture, paymentHistory },
     });
 
     const response = await api.get(`/api/orders/${orderIds.pending}`, {
@@ -99,6 +102,7 @@ test.describe('Order API', () => {
         totalAmount: orderDetailFixture.totalAmount,
         status: orderDetailFixture.status,
         paymentStatus: orderDetailFixture.paymentStatus,
+        paymentHistory,
       }),
     );
     expect(body.data.items).toEqual([
@@ -112,6 +116,30 @@ test.describe('Order API', () => {
     expect(orderService.getMyOrderDetail.calls).toEqual([
       ['customer-id', orderIds.pending],
     ]);
+  });
+
+  test('GET /orders/{orderId}/payment-history passes the owned order and cursor to the service', async () => {
+    const page = { attempts: [{ id: orderIds.item, attempt: 1 }], nextCursor: null };
+    orderService.getMyOrderPaymentHistory.mockResolvedValue(page);
+
+    const response = await api.get(historyPath, {
+      headers: customerHeaders,
+      params: { before: orderIds.item },
+    });
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toEqual(page);
+    expect(orderService.getMyOrderPaymentHistory.calls).toEqual([
+      ['customer-id', orderIds.pending, orderIds.item],
+    ]);
+  });
+
+  test('GET /orders/{orderId}/payment-history rejects an invalid cursor', async () => {
+    const response = await api.get(historyPath, {
+      headers: customerHeaders,
+      params: { before: 'invalid' },
+    });
+    expect(response.status()).toBe(400);
+    expect(getOrderServiceCallCount(orderService)).toBe(0);
   });
 
   test('POST /orders/{orderId}/cancel cancels an authenticated customer order', async () => {
@@ -146,6 +174,7 @@ test.describe('Order API', () => {
   for (const endpoint of [
     { method: 'get', path: '/api/orders' },
     { method: 'get', path: `/api/orders/${orderIds.pending}` },
+    { method: 'get', path: `${historyPath}?before=${orderIds.item}` },
     {
       method: 'post',
       path: `/api/orders/${orderIds.pending}/cancel`,
