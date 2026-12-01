@@ -1,0 +1,21 @@
+## Context
+
+Starting commit c6ec74b includes archived testing and payment changes, PostgreSQL target/identity protection, synchronized contention cases and production Compose verification on three engines. Node 24.22.3 is available locally; CI uses Node 22. Nx workers require NX_ISOLATE_PLUGINS=false in this host. Docker and PostgreSQL are initially absent.
+
+## Goals / Non-Goals
+
+Preserve functional behavior and existing gates, measure improvement, extend high-risk boundaries and provide reproducible commands. Do not inflate counts, exempt uncovered application source, weaken security or scan external deployments.
+
+## Decisions
+
+1. Keep existing layers. Stubs test HTTP/controller contracts; PostgreSQL tests assert committed effects. Coverage remains full-source Jest evidence and never includes browser counts.
+2. Use fast-check with fixed default seeds and configurable replay path. Exercise production pricing, voucher and inventory decisions rather than reimplement them inside tests.
+3. Use Stryker's Jest runner with explicit SWC Jest configuration and selected production business modules. Record all mutant categories and enforce a measured threshold only for selected code. Keep extended work outside each PR.
+4. Add axe scans to isolated browser journeys and mobile projects; no disabled rules to hide violations. Automated scans cannot prove WCAG conformance.
+5. Use bounded k6 profiles, test-only datasets, operation/error metrics and post-write database invariants. Require loopback disposable deployment opt-in for writes, scans and faults. Preserve database identity checks.
+6. Security checks use dependency auditing, secret scanning, static analysis and isolated ZAP; genuine findings and tool failures remain visible. No blanket baseline suppressions.
+7. Retain existing production/browser CI. Extended jobs use manual/scheduled triggers, explicit timeouts, artifacts and unconditional cleanup.
+
+## Risks / Trade-offs
+
+Broad coverage targets are aspirations until measured; do not claim 85/80 or 75/70 without evidence. Mutation cost is bounded by selected source. Container, browser and network limitations may block verification; keep incomplete tasks unchecked and do not archive until applicable verification succeeds. Historical documentation is not a fresh baseline.
