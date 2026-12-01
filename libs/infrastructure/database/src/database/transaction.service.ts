@@ -28,7 +28,7 @@ export class TransactionService {
         // Let competing transactions finish instead of immediately colliding again.
         // The retry budget and Serializable isolation remain unchanged.
         const delayMs =
-          Math.min(25 * 2 ** attempt, 250) + Math.floor(Math.random() * 25);
+          Math.min(100 * 2 ** attempt, 1000) + Math.floor(Math.random() * 100);
         await new Promise<void>((resolve) => setTimeout(resolve, delayMs));
       }
     }

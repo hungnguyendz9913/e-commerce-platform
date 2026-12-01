@@ -65,7 +65,7 @@ it('spaces serialization retries instead of immediately competing again', async 
     await Promise.resolve();
     await Promise.resolve();
     expect(database.$transaction).toHaveBeenCalledTimes(1);
-    await jest.advanceTimersByTimeAsync(24);
+    await jest.advanceTimersByTimeAsync(99);
     expect(database.$transaction).toHaveBeenCalledTimes(1);
     await jest.advanceTimersByTimeAsync(1000);
     await expect(pending).resolves.toBe('committed');
