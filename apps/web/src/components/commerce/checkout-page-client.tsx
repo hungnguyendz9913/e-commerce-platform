@@ -364,7 +364,7 @@ export default function CheckoutPageClient({
                     <span className="block font-semibold text-slate-900">
                       {provider === 'MOCK' ? 'Demo' : provider}
                     </span>
-                    <span className="text-slate-500">
+                    <span className="text-slate-600">
                       {PAYMENT_LABELS[provider]}
                     </span>
                   </span>
@@ -458,13 +458,11 @@ export default function CheckoutPageClient({
               label="Phí vận chuyển"
               value={displayTotals?.shippingFee ?? 0}
             />
-            <div className="border-t border-slate-200 pt-3">
-              <SummaryRow
-                label="Tổng cộng"
-                value={displayTotals?.total ?? 0}
-                strong
-              />
-            </div>
+            <SummaryRow
+              label="Tổng cộng"
+              value={displayTotals?.total ?? 0}
+              strong
+            />
           </dl>
 
           <button
@@ -544,7 +542,7 @@ function SummaryRow({
   return (
     <div
       className={`flex items-center justify-between gap-3 ${
-        strong ? 'text-base font-bold text-slate-950' : 'text-slate-600'
+        strong ? 'border-t border-slate-200 pt-3 text-base font-bold text-slate-950' : 'text-slate-600'
       }`}
     >
       <dt>{label}</dt>

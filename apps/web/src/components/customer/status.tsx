@@ -95,7 +95,7 @@ export function OrderTimeline({ status }: { status: string }) {
             className={`rounded-lg border p-3 ${
               complete
                 ? "border-blue-200 bg-blue-50 text-blue-700"
-                : "border-slate-200 bg-white text-slate-400"
+                : "border-slate-200 bg-white text-slate-600"
             }`}
           >
             <Icon className="size-5" />
