@@ -39,3 +39,15 @@ The system SHALL preserve existing coverage floors and strengthen measured domai
 
 - **WHEN** measured source coverage falls below an enforced floor
 - **THEN** the verification command exits unsuccessfully
+
+### Requirement: Bounded serialization recovery
+The system SHALL space serialization-conflict retries with bounded randomized backoff while preserving Serializable isolation, the configured retry limit, and original failure propagation after exhaustion.
+
+#### Scenario: Retryable statement or commit conflict
+- **WHEN** a serializable transaction fails with a recognized PostgreSQL serialization conflict and has retry budget remaining
+- **THEN** the next attempt waits for a bounded randomized delay
+- **AND** it retains Serializable isolation and the existing transaction boundary
+
+#### Scenario: Retry exhaustion or unrelated failure
+- **WHEN** the retry budget is exhausted or the error is unrelated to serialization
+- **THEN** the original failure is propagated without additional attempts

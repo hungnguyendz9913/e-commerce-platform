@@ -19,3 +19,6 @@ Preserve functional behavior and existing gates, measure improvement, extend hig
 ## Risks / Trade-offs
 
 Broad coverage targets are aspirations until measured; do not claim 85/80 or 75/70 without evidence. Mutation cost is bounded by selected source. Container, browser and network limitations may block verification; keep incomplete tasks unchecked and do not archive until applicable verification succeeds. Historical documentation is not a fresh baseline.
+
+## Measured serialization contention
+A 10-user mixed load produced checkout HTTP 500 responses. Bounded request diagnostics identify the checkout operation; API logs show Prisma P2034 from payment creation after the existing serializable retry budget. PostgreSQL records repeated SSI aborts. Keep isolation, constraints and the existing three retries. Introduce bounded jitter between serialization retries, verify delay and exhaustion with fake clocks, and compare the same dataset/profile before and after. Business rejection metrics must never include unexpected 5xx responses.
