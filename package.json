@@ -31,7 +31,11 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "test:properties": "nx test @e-commerce-platform/api --runInBand --testPathPatterns=invariants --skip-nx-cache",
-    "test:mutation": "stryker run"
+    "test:mutation": "stryker run",
+    "test:security": "node tools/quality/dependency-audit.mjs",
+    "perf:prepare": "node deploy/quality/performance-data.mjs",
+    "perf:verify": "node deploy/quality/performance-invariants.mjs",
+    "test:accessibility": "playwright test --config apps/web-e2e/playwright.config.ts accessibility.spec.ts"
   },
   "private": true,
   "devDependencies": {

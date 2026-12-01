@@ -1,0 +1,50 @@
+name: Security analysis
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '15 4 * * 1'
+permissions:
+  contents: read
+jobs:
+  dependencies-and-secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Fail on new high or critical production advisories
+        run: node tools/quality/dependency-audit.mjs
+      - name: Scan tracked history for secrets with redacted evidence
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p test-output/security
+          docker run --rm --volume "$PWD:/repo" zricethezav/gitleaks:v8.24.3 \
+            git /repo --redact --report-format json --report-path /repo/test-output/security/secrets.json
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: security-fast-reports
+          path: test-output/security/
+  codeql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3
