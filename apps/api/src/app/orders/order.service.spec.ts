@@ -97,9 +97,21 @@ describe('OrderService', () => {
       .mockResolvedValueOnce(page)
       .mockResolvedValueOnce(null);
 
-    await expect(service.getMyOrderPaymentHistory('customer-id', 'order-id', 'cursor')).resolves.toBe(page);
-    expect(orderRepository.getMyOrderPaymentHistory).toHaveBeenCalledWith('customer-id', 'order-id', 'cursor');
-    await expect(service.getMyOrderPaymentHistory('customer-id', 'another-order', 'cursor')).rejects.toThrow(NotFoundException);
+    await expect(
+      service.getMyOrderPaymentHistory('customer-id', 'order-id', 'cursor'),
+    ).resolves.toBe(page);
+    expect(orderRepository.getMyOrderPaymentHistory).toHaveBeenCalledWith(
+      'customer-id',
+      'order-id',
+      'cursor',
+    );
+    await expect(
+      service.getMyOrderPaymentHistory(
+        'customer-id',
+        'another-order',
+        'cursor',
+      ),
+    ).rejects.toThrow(NotFoundException);
   });
 
   it('should cancel a pending customer order with history and inventory restoration', async () => {
@@ -405,4 +417,93 @@ describe('OrderService', () => {
       inventoryService.restoreStockForCanceledOrder,
     ).not.toHaveBeenCalled();
   });
+});
+
+it('rejects missing orders on both customer cancellation and administrator updates', async () => {
+  const { service, orderRepository, inventoryService } = createService();
+  orderRepository.findOrderByIdWithItems.mockResolvedValue(null);
+  await expect(
+    service.cancelMyOrder('customer-id', 'missing', {}),
+  ).rejects.toThrow('Order not found');
+  await expect(
+    service.adminUpdateStatus(
+      'missing',
+      { status: OrderStatus.PROCESSING },
+      'admin',
+    ),
+  ).rejects.toThrow('Order not found');
+  expect(
+    orderRepository.updateOrderStatusWhenCurrentStatusIn,
+  ).not.toHaveBeenCalled();
+  expect(inventoryService.restoreStockForCanceledOrder).not.toHaveBeenCalled();
+});
+it('rejects an invalid administrative transition before writing history or inventory', async () => {
+  const {
+    service,
+    orderRepository,
+    orderStatusHistoryRepository,
+    inventoryService,
+  } = createService();
+  orderRepository.findOrderByIdWithItems.mockResolvedValue(createOrder());
+  await expect(
+    service.adminUpdateStatus(
+      'order-id',
+      { status: OrderStatus.DELIVERED },
+      'admin',
+    ),
+  ).rejects.toThrow('Invalid order status transition');
+  expect(orderStatusHistoryRepository.createHistory).not.toHaveBeenCalled();
+  expect(inventoryService.restoreStockForCanceledOrder).not.toHaveBeenCalled();
+});
+it.each(['PENDING', 'FAILED', 'PROCESSING'])(
+  'prevents fulfillment of an online order whose payment is %s',
+  async (paymentStatus) => {
+    const { service, orderRepository } = createService();
+    orderRepository.findOrderByIdWithItems.mockResolvedValue(
+      createOrder({ paymentStatus, payments: [{ id: 'payment' }] }),
+    );
+    await expect(
+      service.adminUpdateStatus(
+        'order-id',
+        { status: OrderStatus.PROCESSING },
+        'admin',
+      ),
+    ).rejects.toThrow('corresponding payment outcome');
+    expect(
+      orderRepository.updateOrderStatusWhenCurrentStatusIn,
+    ).not.toHaveBeenCalled();
+  },
+);
+it('allows a paid online order to progress but rejects an unimplemented refund', async () => {
+  const { service, orderRepository } = createService();
+  const order = createOrder({
+    paymentStatus: 'SUCCEEDED',
+    payments: [{ id: 'payment' }],
+  });
+  orderRepository.findOrderByIdWithItems.mockResolvedValue(order);
+  orderRepository.updateOrderStatusWhenCurrentStatusIn.mockResolvedValue({
+    ...order,
+    status: OrderStatus.PROCESSING,
+  });
+  await expect(
+    service.adminUpdateStatus(
+      'order-id',
+      { status: OrderStatus.PROCESSING },
+      'admin',
+    ),
+  ).resolves.toMatchObject({ status: OrderStatus.PROCESSING });
+  orderRepository.findOrderByIdWithItems.mockResolvedValue({
+    ...order,
+    status: OrderStatus.DELIVERED,
+  });
+  await expect(
+    service.adminUpdateStatus(
+      'order-id',
+      { status: OrderStatus.REFUNDED },
+      'admin',
+    ),
+  ).rejects.toThrow('corresponding payment outcome');
+  expect(
+    orderRepository.updateOrderStatusWhenCurrentStatusIn,
+  ).toHaveBeenCalledTimes(1);
 });

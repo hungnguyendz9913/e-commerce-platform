@@ -279,3 +279,109 @@ it('cancels active attempts and releases a payment voucher', async () => {
     data: { paymentStatus: 'CANCELED' },
   });
 });
+
+it('rejects absent or foreign payment resources without creating attempts', async () => {
+  const { service, tx, order } = fixture();
+  tx.payment.findFirst.mockResolvedValueOnce(null);
+  await expect(service.getStatus('stranger', 'payment')).rejects.toThrow(
+    'Payment not found',
+  );
+  expect(tx.payment.findFirst).toHaveBeenCalledWith(
+    expect.objectContaining({
+      where: { id: 'payment', order: { userId: 'stranger' } },
+    }),
+  );
+  await expect(service.create('stranger', order.id)).rejects.toThrow(
+    'Online order not found',
+  );
+  tx.order.findUnique.mockResolvedValueOnce(null);
+  await expect(service.create('owner', 'missing')).rejects.toThrow(
+    'Order not found',
+  );
+  expect(tx.payment.create).not.toHaveBeenCalled();
+});
+
+it.each(['EXPIRED', 'SUCCEEDED', 'REFUNDED'])(
+  'rejects retrying terminal attempt %s without new writes',
+  async (status) => {
+    const { service, payment, order, tx } = fixture();
+    payment.status = status;
+    await expect(service.create('owner', order.id, payment.id)).rejects.toThrow(
+      'cannot be retried',
+    );
+    expect(tx.payment.create).not.toHaveBeenCalled();
+  },
+);
+
+it('requires the current failed attempt ID for retries', async () => {
+  const { service, payment, order, tx } = fixture();
+  payment.status = 'FAILED';
+  await expect(service.create('owner', order.id)).rejects.toThrow(
+    'Retry requires the previous payment ID',
+  );
+  await expect(service.create('owner', order.id, 'superseded')).rejects.toThrow(
+    'already changed',
+  );
+  expect(tx.payment.create).not.toHaveBeenCalled();
+});
+
+it('rejects unknown webhook references before opening an order transaction', async () => {
+  const { service, tx } = fixture();
+  tx.payment.findUnique.mockResolvedValue(null);
+  await expect(service.webhook(Buffer.from('{}'), '', '')).rejects.toThrow(
+    'Unknown payment reference',
+  );
+  expect(tx.order.findUnique).not.toHaveBeenCalled();
+  expect(tx.paymentWebhookEvent.createMany).not.toHaveBeenCalled();
+});
+
+it.each(['payment', 'outcome', 'time'])(
+  'rejects event identifier reuse with changed %s',
+  async (change) => {
+    const { service, tx, event } = fixture();
+    tx.paymentWebhookEvent.createMany.mockResolvedValue({ count: 0 });
+    tx.paymentWebhookEvent.findUniqueOrThrow.mockResolvedValue({
+      paymentId: change === 'payment' ? 'foreign' : 'payment',
+      payload: {
+        ...event,
+        ...(change === 'outcome' ? { outcome: 'FAILED' } : {}),
+        ...(change === 'time' ? { occurredAt: new Date(0).toISOString() } : {}),
+      },
+    });
+    await expect(service.webhook(Buffer.from('{}'), '', '')).rejects.toThrow(
+      'identifier has already been used',
+    );
+    expect(tx.paymentTransaction.create).not.toHaveBeenCalled();
+  },
+);
+
+it.each(['FAILED', 'CANCELED', 'EXPIRED'] as const)(
+  'applies verified %s without recording a charge',
+  async (outcome) => {
+    const { service, tx, mock, event, inventory } = fixture();
+    mock.verifyEvent.mockReturnValue({ ...event, outcome });
+    await expect(service.webhook(Buffer.from('{}'), '', '')).resolves.toEqual({
+      result: 'processed',
+    });
+    expect(tx.paymentTransaction.create).not.toHaveBeenCalled();
+    expect(tx.order.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ paymentStatus: outcome }),
+      }),
+    );
+    expect(inventory.restoreStockForCanceledOrder).toHaveBeenCalledTimes(
+      outcome === 'EXPIRED' ? 1 : 0,
+    );
+  },
+);
+
+it('leaves completed orders and absent attempts untouched during reconciliation', async () => {
+  const { service, order, tx, mock } = fixture();
+  order.status = 'CANCELED';
+  await service.reconcileOrder(order.id);
+  expect(mock.queryStatus).not.toHaveBeenCalled();
+  order.status = 'PENDING';
+  tx.payment.findFirst.mockResolvedValue(null);
+  await service.reconcileOrder(order.id);
+  expect(tx.order.update).not.toHaveBeenCalled();
+});

@@ -110,3 +110,50 @@ it('accepts the last available use and rejects global and per-user limits', asyn
     'Voucher usage limit for this user has been reached.',
   );
 });
+
+it('accepts exact time and minimum-order boundaries and rejects the next expired instant', async () => {
+  const now = new Date('2026-12-01T12:00:00.000Z');
+  jest.useFakeTimers().setSystemTime(now);
+  try {
+    const { service, voucher } = fixture(10, 1000);
+    Object.assign(voucher, {
+      startsAt: now,
+      expiresAt: now,
+      minimumOrderAmount: 100,
+    });
+    const input = {
+      userId: 'u',
+      voucherCode: 'SAVE',
+      subtotal: 100,
+      cartItems: [{ productId: 'p', quantity: 1, unitPrice: 100 }],
+    };
+    await expect(
+      service.validateVoucherForCheckout(input),
+    ).resolves.toMatchObject({ discount: 10 });
+    await expect(
+      service.validateVoucherForCheckout({ ...input, subtotal: 99 }),
+    ).rejects.toThrow('Minimum order amount for this voucher is 100.');
+    jest.setSystemTime(new Date(now.getTime() + 1));
+    await expect(service.validateVoucherForCheckout(input)).rejects.toThrow(
+      'Voucher has expired.',
+    );
+  } finally {
+    jest.useRealTimers();
+  }
+});
+it('rejects absent vouchers and unrelated scoped items with explicit business errors', async () => {
+  const { service, repository } = fixture(10, 1000, 'PRODUCT');
+  const input = {
+    userId: 'u',
+    voucherCode: 'SAVE',
+    subtotal: 100,
+    cartItems: [{ productId: 'other', quantity: 1, unitPrice: 100 }],
+  };
+  await expect(service.validateVoucherForCheckout(input)).rejects.toThrow(
+    'Voucher is not applicable to this cart.',
+  );
+  repository.findVoucherForCheckout.mockResolvedValue(null);
+  await expect(service.validateVoucherForCheckout(input)).rejects.toThrow(
+    'Voucher code is invalid.',
+  );
+});
