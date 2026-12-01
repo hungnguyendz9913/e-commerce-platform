@@ -160,7 +160,7 @@ export default function CartPageClient() {
           </div>
         </section>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div className="divide-y divide-slate-100">
               {cart.items.map((item) => {

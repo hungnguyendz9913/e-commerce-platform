@@ -3,6 +3,7 @@ import {
   delivery,
   expect,
   login,
+  selectCatalogCategory,
   productStock,
   smokeProduct,
   test,
@@ -33,7 +34,7 @@ test('customer finds a product, places a discounted COD order and cancels it', a
   await search.fill(product.name);
   await search.press('Enter');
   await expect(page).toHaveURL(/search=/);
-  await page.getByRole('complementary').getByRole('link', { name: catalogCategory.parentName }).click();
+  await selectCatalogCategory(page, catalogCategory.parentName);
   await expect(page).toHaveURL(/category=/);
   const productCard = page.getByRole('article').filter({
     has: page.getByRole('heading', { name: product.name }),

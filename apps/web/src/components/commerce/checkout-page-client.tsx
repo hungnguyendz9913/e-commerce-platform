@@ -276,11 +276,11 @@ export default function CheckoutPageClient({
       </div>
 
       <form
-        className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]"
+        className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]"
         onSubmit={handleSubmit}
         noValidate
       >
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <section className="rounded-xl border border-slate-200 bg-white p-5">
             <h2 className="text-base font-bold text-slate-950">
               Thông tin giao hàng

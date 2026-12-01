@@ -22,6 +22,13 @@ async function openCheckout(page: Page, productId: string) {
   await page
     .getByRole('radio', { name: /Thanh toán trực tuyến mô phỏng/ })
     .check();
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth,
+    ),
+  ).toBe(false);
   await page.getByRole('button', { name: 'Đặt hàng', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Cổng thanh toán mô phỏng' }),
@@ -71,7 +78,8 @@ test('checks out through the mock gateway and verifies matching customer and adm
   ).toBeVisible();
   await page.getByRole('link', { name: 'Xem đơn hàng' }).click();
   await expect(
-    page.getByRole('region', { name: 'Tóm tắt đơn hàng' })
+    page
+      .getByRole('region', { name: 'Tóm tắt đơn hàng' })
       .getByText('Đã thanh toán', { exact: true }),
   ).toBeVisible();
   const orderId = new URL(page.url()).pathname.split('/').at(-1);

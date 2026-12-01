@@ -77,6 +77,16 @@ export async function login(page: Page, account: Account) {
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
 }
 
+export async function selectCatalogCategory(page: Page, name: string) {
+  const toggle = page.getByRole('button', { name: 'Lọc', exact: true });
+  if (await toggle.isVisible()) {
+    await toggle.click();
+    await page.locator('#mobile-catalog-filters').getByRole('link', { name, exact: true }).click();
+    return;
+  }
+  await page.getByRole('complementary').getByRole('link', { name, exact: true }).click();
+}
+
 async function sessionHeaders(request: APIRequestContext, { email, password }: Account) {
   const response = await request.post('/api/auth/login', { data: { email, password } });
   await expect(response).toBeOK();
