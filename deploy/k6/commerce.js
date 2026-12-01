@@ -69,6 +69,7 @@ export const options = {
   // Expected 409/422 business refusals are measured separately; network/5xx failures always fail checks.
 };
 let token;
+let diagnostics = 0;
 const params = (name) => ({
   headers: {
     'content-type': 'application/json',
@@ -87,7 +88,16 @@ function request(method, path, body, name, accepted = [200]) {
   );
   const ok = accepted.includes(response.status);
   check(response, { 'expected HTTP/business status': () => ok });
-  unexpected.add(!ok);
+  unexpected.add(!ok, { operation: name, status: String(response.status) });
+  if (!ok && diagnostics++ < 3) {
+    console.error(
+      JSON.stringify({
+        operation: name,
+        status: response.status,
+        transportError: response.error_code || null,
+      }),
+    );
+  }
   return response;
 }
 function authenticate() {
@@ -114,9 +124,14 @@ function clearCart() {
     })
   )
     unexpected.add(true);
+  return (
+    response.status === 200 ||
+    (response.status === 404 &&
+      response.json('message') === 'Active cart not found')
+  );
 }
 function purchase(flash, online) {
-  clearCart();
+  if (!clearCart()) return false;
   const product =
     fixture.products[
       flash ? 0 : 1 + ((exec.vu.idInTest - 1) % (fixture.products.length - 1))
@@ -128,8 +143,8 @@ function purchase(flash, online) {
     'add-cart',
     [201, 422],
   );
-  if (added.status === 422) {
-    rejections.add(1);
+  if (added.status !== 201) {
+    if (added.status === 422) rejections.add(1);
     return false;
   }
   const response = request(
@@ -147,20 +162,21 @@ function purchase(flash, online) {
     [201, 409, 422],
   );
   if (response.status !== 201) {
-    rejections.add(1);
+    if ([409, 422].includes(response.status)) rejections.add(1);
     return false;
   }
   if (online) {
     const paymentId = response.json('payment.id');
     if (typeof paymentId !== 'string')
       fail('Online checkout missing payment ID');
-    request(
+    const failed = request(
       'POST',
       `/api/payments/mock/${paymentId}/outcome`,
       { outcome: 'FAILED' },
       'payment-fail',
       [200],
     );
+    if (failed.status !== 200) return false;
     const retry = request(
       'POST',
       '/api/payments/create',
@@ -182,8 +198,10 @@ function purchase(flash, online) {
         'payment settled once': (r) =>
           r.status === 200 && r.json('orderPaymentStatus') === 'SUCCEEDED',
       })
-    )
+    ) {
       unexpected.add(true);
+      return false;
+    }
     // Simulator signs and delivers a real callback; duplicate delivery must remain inert.
     request(
       'POST',
@@ -227,7 +245,7 @@ export default function () {
   } else {
     if (!token && !authenticate()) return;
     if (selected === 'cart') {
-      clearCart();
+      if (!clearCart()) return;
       const response = request(
         'POST',
         '/api/cart/items',

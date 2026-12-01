@@ -84,15 +84,17 @@ jobs:
           workloads='browse search auth cart checkout flash payment mixed'
           if [ "$SHOPVN_PERF_PROFILE" = soak ]; then workloads=mixed; fi
           for workload in $workloads; do
+            benchmark_status=0
             docker run --rm --network host --user "$(id -u):$(id -g)" \
               --volume "$PWD/deploy/k6:/scripts:ro" --volume "$PWD/test-output/performance:/results" \
               --env SHOPVN_K6_BASE_URL --env SHOPVN_PERF_DISPOSABLE --env SHOPVN_PERF_PROFILE \
               --env SHOPVN_PERF_DATA=/results/dataset.json --env SHOPVN_PERF_WORKLOAD="$workload" \
               grafana/k6:1.4.2@sha256:3656673de3f30424e8ebcfa46acd9558d83b6a43612d0f668ffeac953950c6c7 \
               run --summary-export="/results/$workload.json" /scripts/commerce.js \
-              |& tee "test-output/performance/$workload.log"
+              |& tee "test-output/performance/$workload.log" || benchmark_status=$?
             npm run perf:verify
             cp test-output/performance/invariants.json "test-output/performance/invariants-$workload.json"
+            if [ "$benchmark_status" -ne 0 ]; then exit "$benchmark_status"; fi
           done
       - name: Verify API and database restart recovery
         run: node deploy/quality/resilience.mjs
@@ -100,7 +102,7 @@ jobs:
         run: |
           mkdir -p test-output/security
           chmod a+w test-output/security
-          docker run --rm --network host --user "$(id -u):$(id -g)" \
+          docker run --rm --network host \
             --volume "$PWD/test-output/security:/zap/wrk:rw" \
             ghcr.io/zaproxy/zaproxy:2.16.1 zap-baseline.py -t http://127.0.0.1:3000 -m 1 -T 3 \
             -r zap.html -J zap.json
