@@ -1,0 +1,20 @@
+{
+  "scannerVersion": "2.17.1",
+  "measuredRevision": "d943550588ff6f4f2ea7438108ae3bd37889ea2f",
+  "reviews": [
+    {
+      "pluginId": "10038",
+      "maxRisk": 2,
+      "path": "*",
+      "classification": "existing-debt",
+      "reason": "Missing CSP is confirmed existing debt, not fixed or a false positive. Nonce-based Next rendering and caching require a separate design."
+    },
+    {
+      "pluginId": "10202",
+      "maxRisk": 2,
+      "path": "/forgot-password",
+      "classification": "reviewed-false-positive",
+      "reason": "Public password-reset request form does not use an authenticated cookie to authorize a state change. Completing reset requires a one-use emailed token. Abuse limiting remains separate debt; this exception covers only this exact path."
+    }
+  ]
+}
