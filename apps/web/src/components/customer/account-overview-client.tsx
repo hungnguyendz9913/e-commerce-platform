@@ -99,7 +99,7 @@ export default function AccountOverviewClient() {
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-slate-950">Đơn hàng gần đây</h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-600">
               Các đơn mới nhất trong tài khoản của bạn.
             </p>
           </div>
@@ -121,7 +121,7 @@ export default function AccountOverviewClient() {
               >
                 <div className="min-w-0">
                   <p className="font-bold text-slate-950">{order.orderNumber}</p>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-sm text-slate-600">
                     {formatCustomerDate(order.createdAt)}
                   </p>
                 </div>
@@ -171,7 +171,7 @@ function SummaryTile({
         {label}
       </div>
       <p className="mt-3 truncate text-xl font-bold text-slate-950">{value}</p>
-      <p className="mt-1 line-clamp-2 text-sm leading-6 text-slate-500">{detail}</p>
+      <p className="mt-1 line-clamp-2 text-sm leading-6 text-slate-600">{detail}</p>
     </Link>
   );
 }

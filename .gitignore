@@ -67,3 +67,6 @@ command.txt
 # Next.js build output
 .next
 dist
+
+# Stryker mutation sandboxes
+.stryker-tmp

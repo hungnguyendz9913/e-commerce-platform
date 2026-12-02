@@ -23,7 +23,7 @@ export default function StorefrontFooter() {
           >
             <Logo />
           </Link>
-          <p className="mt-4 max-w-xs leading-7 text-slate-500">
+          <p className="mt-4 max-w-xs leading-7 text-slate-600">
             Nền tảng thương mại điện tử hàng đầu Việt Nam. Mua sắm an toàn,
             giao hàng nhanh.
           </p>
@@ -38,7 +38,7 @@ export default function StorefrontFooter() {
             {paymentMethods.map((item) => (
               <span
                 key={item}
-                className="rounded bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-500"
+                className="rounded bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-600"
               >
                 {item}
               </span>
@@ -47,7 +47,7 @@ export default function StorefrontFooter() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1280px] border-t border-slate-200 px-4 py-6 text-center text-sm text-slate-400 sm:px-6">
+      <div className="mx-auto max-w-[1280px] border-t border-slate-200 px-4 py-6 text-center text-sm text-slate-600 sm:px-6">
         © 2024 ShopVN. Tất cả quyền được bảo lưu.
       </div>
     </footer>
@@ -58,7 +58,7 @@ function FooterColumn({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
       <h2 className="font-bold text-slate-900">{title}</h2>
-      <div className="mt-4 space-y-3 text-slate-500">
+      <div className="mt-4 space-y-3 text-slate-600">
         {items.map((item) => (
           <Link
             key={item}

@@ -160,7 +160,7 @@ export default function CartPageClient() {
           </div>
         </section>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div className="divide-y divide-slate-100">
               {cart.items.map((item) => {
@@ -264,9 +264,7 @@ export default function CartPageClient() {
               <SummaryRow label="Tạm tính" value={cart.totals.subtotal} />
               <SummaryRow label="Giảm giá" value={-cart.totals.discount} />
               <SummaryRow label="Phí vận chuyển" value={cart.totals.shippingFee} />
-              <div className="border-t border-slate-200 pt-3">
-                <SummaryRow label="Tổng cộng" value={cart.totals.total} strong />
-              </div>
+              <SummaryRow label="Tổng cộng" value={cart.totals.total} strong />
             </dl>
             <Link
               href="/checkout"
@@ -306,7 +304,7 @@ function SummaryRow({
   return (
     <div
       className={`flex items-center justify-between gap-3 ${
-        strong ? "text-base font-bold text-slate-950" : "text-slate-600"
+        strong ? "border-t border-slate-200 pt-3 text-base font-bold text-slate-950" : "text-slate-600"
       }`}
     >
       <dt>{label}</dt>

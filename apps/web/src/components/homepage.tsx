@@ -97,7 +97,7 @@ export default function Homepage({
       <Hero />
 
       <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-4 px-4 py-4 text-sm font-medium text-slate-500 sm:grid-cols-3 sm:px-6">
+        <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-4 px-4 py-4 text-sm font-medium text-slate-600 sm:grid-cols-3 sm:px-6">
           <Benefit
             icon={<Truck className="size-4" />}
             label="Miễn phí ship đơn trên 500K"
@@ -114,9 +114,9 @@ export default function Homepage({
       </section>
 
       <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6">
-        <div className="mx-auto mb-10 flex max-w-2xl items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-400 shadow-sm">
+        <div className="mx-auto mb-10 flex max-w-2xl items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600 shadow-sm">
           <Search
-            className="size-5 shrink-0 text-slate-400"
+            className="size-5 shrink-0 text-slate-600"
             aria-hidden="true"
           />
           <span>Bạn muốn tìm gì hôm nay?</span>
@@ -147,7 +147,7 @@ export default function Homepage({
                   <div className="mt-3 font-semibold text-slate-700">
                     {category.name}
                   </div>
-                  <div className="mt-1 text-sm text-slate-400">
+                  <div className="mt-1 text-sm text-slate-600">
                     {category.count}
                   </div>
                 </div>
@@ -257,7 +257,7 @@ function FixtureProductGrid({ products }: { products: Product[] }) {
             </div>
           </div>
           <div className="p-4">
-            <p className="text-sm text-slate-400">{product.category}</p>
+            <p className="text-sm text-slate-600">{product.category}</p>
             <h3 className="mt-1 min-h-11 font-bold text-slate-700">
               {product.name}
             </h3>
@@ -270,7 +270,7 @@ function FixtureProductGrid({ products }: { products: Product[] }) {
                   <p className="mt-1 text-sm text-orange-500">{product.note}</p>
                 ) : null}
               </div>
-              <span className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-500">
+              <span className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600">
                 Xem nhanh
               </span>
             </div>

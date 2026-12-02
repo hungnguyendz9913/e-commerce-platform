@@ -25,7 +25,7 @@ export default function ProductGallery({
 
         {!product.inStock ? (
           <div className="absolute inset-0 grid place-items-center bg-slate-950/45">
-            <span className="rounded-full bg-red-500 px-5 py-2 text-sm font-bold text-white">
+            <span className="rounded-full bg-red-700 px-5 py-2 text-sm font-bold text-white">
               Hết hàng
             </span>
           </div>

@@ -21,7 +21,7 @@ export default function CatalogPagination({
 
   return (
     <nav aria-label="Phân trang sản phẩm" className="mt-8 flex justify-center">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <PageLink
           href={buildProductsHref({ ...query, page: Math.max(1, pagination.page - 1) })}
           disabled={pagination.page === 1}

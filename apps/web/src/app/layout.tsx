@@ -3,10 +3,10 @@ import './global.css';
 
 export const metadata = {
   title: {
-    default: "ShopVN",
-    template: "%s | ShopVN",
+    default: 'ShopVN',
+    template: '%s | ShopVN',
   },
-  description: "ShopVN storefront, customer account, checkout, and admin.",
+  description: 'ShopVN storefront, customer account, checkout, and admin.',
 };
 
 export default function RootLayout({
@@ -15,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="vi">
       <body>{children}</body>
     </html>
   );

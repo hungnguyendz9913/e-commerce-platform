@@ -11,14 +11,14 @@ npm run test:coverage
 npm run test:contract
 ```
 
-| Layer | Command | Execution boundary |
-| --- | --- | --- |
-| NestJS unit and React component | `npm run test:coverage` | Jest with per-domain API floors and a web-wide floor |
-| HTTP contracts | `npm run test:contract` | Playwright requests to Nest controllers with stubbed providers |
-| PostgreSQL integration | `npm run test:integration` | Nest AppModule, real guards, Prisma, and PostgreSQL with test-only email delivery |
-| Browser E2E | `npm run e2e` | Chromium, Firefox, and WebKit against the web, API, and database |
-| Deployment smoke | `node deploy/smoke-test.mjs` | Production Compose, seeded catalog, authentication, and Mailpit |
-| Performance | `k6 run deploy/k6/catalog.js` | Bounded public catalog reads on a disposable stack |
+| Layer                           | Command                       | Execution boundary                                                                |
+| ------------------------------- | ----------------------------- | --------------------------------------------------------------------------------- |
+| NestJS unit and React component | `npm run test:coverage`       | Jest with per-domain API floors and a web-wide floor                              |
+| HTTP contracts                  | `npm run test:contract`       | Playwright requests to Nest controllers with stubbed providers                    |
+| PostgreSQL integration          | `npm run test:integration`    | Nest AppModule, real guards, Prisma, and PostgreSQL with test-only email delivery |
+| Browser E2E                     | `npm run e2e`                 | Chromium, Firefox, and WebKit against the web, API, and database                  |
+| Deployment smoke                | `node deploy/smoke-test.mjs`  | Production Compose, seeded catalog, authentication, and Mailpit                   |
+| Performance                     | `k6 run deploy/k6/catalog.js` | Bounded public catalog reads on a disposable stack                                |
 
 ## PostgreSQL integration
 
@@ -61,54 +61,34 @@ The browser suite uses HTTPS through the production Caddy profile so every engin
 
 The k6 script defaults to the stack above and permits a loopback override with `SHOPVN_K6_BASE_URL`. Run it after the functional checks. Its catalog latency guard catches severe regressions on the test stack. Compare measurements only across similar runners and fixture sizes.
 
-## Coverage gates
+## Coverage and verification evidence
 
-Jest records statements, branches, functions, and lines for application source, including files that receive no test execution. The baseline below was measured at main commit `524064e`. Playwright runs and k6 have separate reports, so a passing PostgreSQL or browser test does not change a Jest coverage percentage.
+Fresh measurements for this change start at main commit `c6ec74b`; historical numbers from earlier upgrades are not the current baseline. [Coverage report](testing/coverage-report.md) records all four metrics, measured domain floors and remaining target gaps. [Testing audit](testing/testing-audit.md) and [requirements traceability](testing/requirements-traceability.md) explain which boundaries and endpoints are covered. [Engineering report](testing/engineering-report.md) distinguishes actual execution, inspection, capacity failures and unverified limitations.
 
-| Jest target | Statements | Branches | Functions | Lines |
-| --- | ---: | ---: | ---: | ---: |
-| API baseline | 72.35% | 51.61% | 58.18% | 72.26% |
-| API after upgrade | 72.50% | 51.71% | 58.49% | 72.41% |
-| Web baseline | 35.86% | 33.81% | 34.13% | 36.62% |
-| Web after upgrade | 38.37% | 38.34% | 36.15% | 39.21% |
+Additional checks:
 
-| Gated source | Minimum statements | Minimum branches | Minimum functions | Minimum lines |
-| --- | ---: | ---: | ---: | ---: |
-| Authentication | 85% | 74% | 74% | 85% |
-| Checkout, including payment record creation | 88% | 57% | 77% | 88% |
-| Inventory | 93% | 73% | 93% | 93% |
-| Orders | 67% | 39% | 58% | 67% |
-| Vouchers | 59% | 42% | 47% | 58% |
-| Remaining API files | 64% | 41% | 48% | 64% |
-| Web | 34% | 32% | 33% | 35% |
+```bash
+npm run test:properties
+npm run test:mutation
+npm run test:security
+npm run test:accessibility # requires the isolated running browser stack above
+```
 
-Jest applies the API global floor to files outside the separately gated domains. The lower floors for the web, order, and voucher code reflect the measured component and unit branch coverage. Their main integration paths have additional PostgreSQL and browser assertions.
+See [testing strategy](testing/testing-strategy.md), [mutation evidence](testing/mutation-report.md), [performance results](testing/performance-report.md), [security findings](testing/security-report.md), [accessibility](testing/accessibility-report.md) and [resilience](testing/resilience-report.md). Property and mutation checks use production business logic. New web coverage floors increase progressively from the measured baseline; integration/browser execution counts do not change Jest percentages.
 
-## Verification record
+The production browser suite retains all three desktop engines and adds Pixel 7 Chromium and iPhone 13 WebKit. Default retries remain zero. Page-specific axe results and keyboard focus checks run against the real application. Failure artifacts include screenshots, traces, video, HTML, JUnit and JSON.
 
-| Suite | Baseline passed | Passed after upgrade |
-| --- | ---: | ---: |
-| API Jest | 149 | 152 |
-| Web Jest | 48 | 55 |
-| HTTP contracts | 113 | 113 |
-| PostgreSQL integration | 0 | 30 |
-| Browser executions across Chromium, Firefox, and WebKit | 147 | 159 |
-
-The nine transaction cases passed five repeats on PostgreSQL 17.12. They verified last-unit checkout, duplicate submissions for one cart, final voucher use across separate products, order and voucher rollback, retry at statement and commit, overlapping inventory changes, and duplicate order cancellation.
-
-The local k6 run used production Next and Nest builds, PostgreSQL 17.12, and the seeded catalog. It completed 101 iterations and 204 requests in 20 seconds with zero HTTP failures or dropped iterations. The observed p95 was 235.02 ms for the catalog list and 140.35 ms for product detail. The fixture size and runner constrain comparisons to other environments.
-
-The production Compose CI benchmark also completed 204 requests with zero HTTP failures and dropped iterations. Its p95 was 14.84 ms for the list and 18.05 ms for detail on the GitHub runner. [Production Docker run](https://github.com/hungnguyendz9913/e-commerce-platform/actions/runs/46281849660)
+The extended workflow provides eight bounded API workloads and five profiles. Its CLI database tools require a loopback test role/database identity, and post-write invariant checks run even if a performance threshold fails. Long runs refresh their test sessions. The existing full-stack catalog k6 check remains enabled independently. Stress results may deliberately exceed the verified capacity envelope; their failed thresholds must remain visible.
 
 ## Requirements and payment scope
 
-| Requirements | Verification |
-| --- | --- |
-| SRS 3.1–3.2, auth, users | Registration, duplicate emails, valid and invalid login, role policy, ownership, expiry, logout, password reset and token reuse |
-| SRS 3.3 and 3.7, products, inventory | Catalog search, filters, page order, stock, admin product CRUD and inventory movements |
+| Requirements                          | Verification                                                                                                                            |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| SRS 3.1–3.2, auth, users              | Registration, duplicate emails, valid and invalid login, role policy, ownership, expiry, logout, password reset and token reuse         |
+| SRS 3.3 and 3.7, products, inventory  | Catalog search, filters, page order, stock, admin product CRUD and inventory movements                                                  |
 | SRS 3.4–3.5, cart, checkout, vouchers | Cart mutations and failures, price changes, COD, totals, immutable item snapshots, delivery and voucher validation, limits and rollback |
-| SRS 3.6, orders, admin | History, detail, ownership, valid and invalid status changes, cancellation and inventory restoration |
-| SRS 3.8, demo payments | COD, simulated gateway outcomes, signed webhooks, retries, deadlines, checkout reservation release and admin/customer payment status |
+| SRS 3.6, orders, admin                | History, detail, ownership, valid and invalid status changes, cancellation and inventory restoration                                    |
+| SRS 3.8, demo payments                | COD, simulated gateway outcomes, signed webhooks, retries, deadlines, checkout reservation release and admin/customer payment status    |
 
 The PostgreSQL payment tests verify exact amount and currency validation, event deduplication, a cancellation race, timeout and late callbacks, retry contention, lost delivery recovery, and rollback after a deliberate charge-write failure. The browser suite exercises checkout and the signed mock gateway on Chromium, Firefox, and WebKit as part of the isolated production Compose job. The simulator performs no financial transactions.
 
@@ -119,5 +99,5 @@ The PostgreSQL payment tests verify exact amount and currency validation, event 
 - A failing PostgreSQL connection may indicate that another local service is already using port 55432. Set `SHOPVN_TEST_POSTGRES_PORT` for Compose and update `SHOPVN_TEST_DATABASE_URL` to use the same port.
 - If the database is already in use, wait for the other test run or create a dedicated database with a different permitted suffix.
 - Set `SHOPVN_TEST_API_ERRORS=1` to include integration API errors while debugging a failed case.
-- The browser and Compose job runs on Ubuntu 24.04 to match the Playwright 1.60 system dependency packages.
+- The Compose job runs on Ubuntu 24.04. Its browser runner uses the official Noble image matching the installed Playwright version, avoiding host apt-mirror setup stalls while retaining every engine and test.
 - Use `docker compose ps -a` and `docker compose logs postgres migrate api web mailpit` to diagnose a deployment failure. Open a failed browser trace using `npx playwright show-trace <trace.zip>`.

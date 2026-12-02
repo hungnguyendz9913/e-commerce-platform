@@ -1,0 +1,35 @@
+{
+  "revision": "9fb51766ea2c5bbb621a02a34e54c8c073a2bac4",
+  "workflowRun": 46797518056,
+  "scope": "Docker smoke; shared runner, not native long-profile measurements",
+  "containers": {
+    "shopvn-quality-extended-web-1": {
+      "samples": 24,
+      "validCpuSamples": 24,
+      "validMemorySamples": 24,
+      "peakCpuPercent": 20.04,
+      "peakMemoryBytes": 135161446
+    },
+    "shopvn-quality-extended-api-1": {
+      "samples": 24,
+      "validCpuSamples": 24,
+      "validMemorySamples": 24,
+      "peakCpuPercent": 97.87,
+      "peakMemoryBytes": 513277952
+    },
+    "shopvn-quality-extended-postgres-1": {
+      "samples": 24,
+      "validCpuSamples": 24,
+      "validMemorySamples": 24,
+      "peakCpuPercent": 46.06,
+      "peakMemoryBytes": 49692017
+    },
+    "shopvn-quality-extended-mailpit-1": {
+      "samples": 24,
+      "validCpuSamples": 24,
+      "validMemorySamples": 24,
+      "peakCpuPercent": 3.11,
+      "peakMemoryBytes": 7799308
+    }
+  }
+}

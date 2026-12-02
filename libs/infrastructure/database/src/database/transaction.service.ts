@@ -25,6 +25,11 @@ export class TransactionService {
         if (!this.isSerializationConflict(error) || attempt >= maxRetries) {
           throw error;
         }
+        // Let competing transactions finish instead of immediately colliding again.
+        // The retry budget and Serializable isolation remain unchanged.
+        const delayMs =
+          Math.min(100 * 2 ** attempt, 1000) + Math.floor(Math.random() * 100);
+        await new Promise<void>((resolve) => setTimeout(resolve, delayMs));
       }
     }
   }

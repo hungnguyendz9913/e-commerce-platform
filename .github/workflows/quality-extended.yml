@@ -1,0 +1,145 @@
+name: Extended quality
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        type: choice
+        description: Bounded performance profile on a fresh disposable stack
+        default: smoke
+        options: [smoke, load, stress, spike, soak]
+  schedule:
+    - cron: '30 3 * * 0'
+  pull_request:
+    paths:
+      - '.github/workflows/quality-extended.yml'
+      - 'stryker.config.mjs'
+      - 'apps/api/jest.mutation.config.cjs'
+      - 'tools/quality/**'
+      - 'docs/testing/zap-baseline.json'
+      - 'deploy/quality/**'
+      - 'deploy/k6/commerce.js'
+permissions:
+  contents: read
+defaults:
+  run:
+    # Explicit bash enables pipefail so tee cannot hide benchmark or scan failures.
+    shell: bash
+concurrency:
+  group: extended-quality-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  NX_DAEMON: 'false'
+  NX_NO_CLOUD: 'true'
+  NEXT_TELEMETRY_DISABLED: '1'
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://build:build@localhost:5432/build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run test:mutation
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: mutation-report
+          path: test-output/mutation/
+  performance-and-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      COMPOSE_FILE: compose.production.yml:deploy/compose.smoke.yml:deploy/compose.quality.yml
+      COMPOSE_PROJECT_NAME: shopvn-quality-extended
+      POSTGRES_USER: shopvn_test
+      POSTGRES_DB: shopvn_test_quality
+      POSTGRES_PASSWORD: ci-disposable-only
+      JWT_SECRET: ci-disposable-only-signing-not-production
+      SHOPVN_TEST_DATABASE_URL: postgresql://shopvn_test:ci-disposable-only@127.0.0.1:55432/shopvn_test_quality
+      SHOPVN_K6_BASE_URL: http://127.0.0.1:3001
+      SHOPVN_PERF_DISPOSABLE: 'true'
+      SHOPVN_PERF_PROFILE: ${{ inputs.profile || 'smoke' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Create simulator signing material
+        run: |
+          signing_secret="$(openssl rand -hex 32)"
+          echo "::add-mask::$signing_secret"
+          printf 'PAYMENT_MOCK_SIGNING_SECRET=%s\n' "$signing_secret" >> "$GITHUB_ENV"
+      - name: Start disposable production stack
+        run: docker compose up -d --build --wait --wait-timeout 180
+      - name: Prepare bounded deterministic dataset
+        run: |
+          if [ "$SHOPVN_PERF_PROFILE" != smoke ]; then
+            # Keep a long capacity run from degenerating into stock-exhaustion rejections.
+            export SHOPVN_PERF_USERS=40 SHOPVN_PERF_STOCK=100000
+          fi
+          npm run perf:prepare
+      - name: Measure commerce workloads and committed invariants
+        run: |
+          node deploy/quality/performance-diagnostics.mjs & diagnostics_pid=$!
+          # Non-streaming samples avoid terminal cursor escape sequences in JSONL artifacts.
+          (
+            while true; do
+              docker stats --no-stream --format '{{json .}}'
+              sleep 1
+            done
+          ) > test-output/performance/container-resources.jsonl & resources_pid=$!
+          trap 'kill "$diagnostics_pid" "$resources_pid" 2>/dev/null || true' EXIT
+          # Soak is one mixed workload; eight 30-minute runs would exceed the bounded job.
+          workloads='browse search auth cart checkout flash payment mixed'
+          if [ "$SHOPVN_PERF_PROFILE" = soak ]; then workloads=mixed; fi
+          for workload in $workloads; do
+            benchmark_status=0
+            docker run --rm --network host --user "$(id -u):$(id -g)" \
+              --volume "$PWD/deploy/k6:/scripts:ro" --volume "$PWD/test-output/performance:/results" \
+              --env SHOPVN_K6_BASE_URL --env SHOPVN_PERF_DISPOSABLE --env SHOPVN_PERF_PROFILE \
+              --env SHOPVN_PERF_DATA=/results/dataset.json --env SHOPVN_PERF_WORKLOAD="$workload" \
+              grafana/k6:1.4.2@sha256:3656673de3f30424e8ebcfa46acd9558d83b6a43612d0f668ffeac953950c6c7 \
+              run --summary-export="/results/$workload.json" /scripts/commerce.js \
+              |& tee "test-output/performance/$workload.log" || benchmark_status=$?
+            npm run perf:verify
+            cp test-output/performance/invariants.json "test-output/performance/invariants-$workload.json"
+            if [ "$benchmark_status" -ne 0 ]; then exit "$benchmark_status"; fi
+          done
+      - name: Verify API and database restart recovery
+        run: node deploy/quality/resilience.mjs
+      - name: Passive ZAP baseline against the isolated storefront
+        run: |
+          mkdir -p test-output/security
+          chmod a+w test-output/security
+          scanner_status=0
+          docker run --rm --network host \
+            --volume "$PWD/test-output/security:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:2.17.1 zap-baseline.py -t http://127.0.0.1:3000 -m 1 -T 3 \
+            -r zap.html -J zap.json || scanner_status=$?
+          # Status 2 means warnings; the versioned policy evaluates every finding.
+          # Setup failures and scanner FAIL status are never converted to success.
+          if [ "$scanner_status" -ne 0 ] && [ "$scanner_status" -ne 2 ]; then exit "$scanner_status"; fi
+          node --test tools/quality/zap-gate.test.mjs
+          node tools/quality/zap-gate.mjs | tee test-output/security/zap-review.json
+      - name: Capture diagnostics
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p test-output/compose
+          docker compose ps -a > test-output/compose/status.log
+          docker compose logs --no-color --tail=200 > test-output/compose/services.log
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: extended-quality-reports
+          path: test-output/
+      - name: Remove disposable infrastructure
+        if: always()
+        run: docker compose down -v --remove-orphans

@@ -18,7 +18,7 @@ const config = {
   collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.d.ts'],
   coverageReporters: ['text-summary', 'json-summary', 'lcov'],
   coverageThreshold: {
-    global: { statements: 34, branches: 32, functions: 33, lines: 35 },
+    global: { statements: 45, branches: 45, functions: 41, lines: 46 },
   },
   testEnvironment: 'jsdom',
 };

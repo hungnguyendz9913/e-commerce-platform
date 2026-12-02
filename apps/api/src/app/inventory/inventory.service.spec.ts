@@ -382,3 +382,19 @@ describe('InventoryService', () => {
     expect(transaction.inventoryMovement.create).not.toHaveBeenCalled();
   });
 });
+
+it.each([
+  { stockQuantity: -1, reservedQuantity: 0 },
+  { stockQuantity: 1, reservedQuantity: -1 },
+  { stockQuantity: 1, reservedQuantity: 2 },
+])(
+  'rejects invalid inventory %j before creating either row',
+  async (quantities) => {
+    const { service, transaction } = createInventoryService();
+    await expect(
+      service.initializeProductInventory('p', quantities, transaction as never),
+    ).rejects.toThrow('Invalid inventory quantities');
+    expect(transaction.inventoryItem.create).not.toHaveBeenCalled();
+    expect(transaction.inventoryMovement.create).not.toHaveBeenCalled();
+  },
+);

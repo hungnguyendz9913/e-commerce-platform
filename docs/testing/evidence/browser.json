@@ -1,0 +1,21 @@
+{
+  "revision": "9fb51766ea2c5bbb621a02a34e54c8c073a2bac4",
+  "workflowRun": 46797517915,
+  "stats": {
+    "startTime": "2026-12-02T02:49:51.311Z",
+    "duration": 271477.097,
+    "expected": 264,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "projects": {
+    "chromium": 74,
+    "firefox": 74,
+    "webkit": 74,
+    "mobile-chrome": 21,
+    "mobile-safari": 21
+  },
+  "axePageExecutions": 60,
+  "keyboardExecutions": 5
+}

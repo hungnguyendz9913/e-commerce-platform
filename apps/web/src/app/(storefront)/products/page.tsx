@@ -37,8 +37,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
+        <div className="min-w-0">
+          <h1 className="break-words text-xl font-bold text-slate-900 sm:text-2xl">
             {heading}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -46,7 +46,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex max-w-full flex-wrap items-center gap-3">
           <CatalogSortSelect query={result.query} />
           <MobileCatalogFilters>
             <CatalogFilterPanel categories={categories} query={result.query} />

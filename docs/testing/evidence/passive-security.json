@@ -1,0 +1,233 @@
+{
+  "scannerVersion": "2.17.1",
+  "cleanScan": false,
+  "passed": true,
+  "findings": [
+    {
+      "pluginId": "10202",
+      "risk": 2,
+      "url": "http://127.0.0.1:3000/forgot-password",
+      "classification": "reviewed-false-positive",
+      "reason": "Public password-reset request form does not use an authenticated cookie to authorize a state change. Completing reset requires a one-use emailed token. Abuse limiting remains separate debt; this exception covers only this exact path.",
+      "blocked": false
+    },
+    {
+      "pluginId": "10202",
+      "risk": 2,
+      "url": "http://127.0.0.1:3000/forgot-password",
+      "classification": "reviewed-false-positive",
+      "reason": "Public password-reset request form does not use an authenticated cookie to authorize a state change. Completing reset requires a one-use emailed token. Abuse limiting remains separate debt; this exception covers only this exact path.",
+      "blocked": false
+    },
+    {
+      "pluginId": "10038",
+      "risk": 2,
+      "url": "http://127.0.0.1:3000/",
+      "classification": "existing-debt",
+      "reason": "Missing CSP is confirmed existing debt, not fixed or a false positive. Nonce-based Next rendering and caching require a separate design.",
+      "blocked": false
+    },
+    {
+      "pluginId": "10038",
+      "risk": 2,
+      "url": "http://127.0.0.1:3000/",
+      "classification": "existing-debt",
+      "reason": "Missing CSP is confirmed existing debt, not fixed or a false positive. Nonce-based Next rendering and caching require a separate design.",
+      "blocked": false
+    },
+    {
+      "pluginId": "10038",
+      "risk": 2,
+      "url": "http://127.0.0.1:3000/products",
+      "classification": "existing-debt",
+      "reason": "Missing CSP is confirmed existing debt, not fixed or a false positive. Nonce-based Next rendering and caching require a separate design.",
+      "blocked": false
+    },
+    {
+      "pluginId": "10038",
+      "risk": 2,
+      "url": "http://127.0.0.1:3000/sitemap.xml",
+      "classification": "existing-debt",
+      "reason": "Missing CSP is confirmed existing debt, not fixed or a false positive. Nonce-based Next rendering and caching require a separate design.",
+      "blocked": false
+    },
+    {
+      "pluginId": "90004",
+      "risk": 1,
+      "url": "http://127.0.0.1:3000/",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "90004",
+      "risk": 1,
+      "url": "http://127.0.0.1:3000/",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "90004",
+      "risk": 1,
+      "url": "http://127.0.0.1:3000/products",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "90004",
+      "risk": 1,
+      "url": "http://127.0.0.1:3000/",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "90004",
+      "risk": 1,
+      "url": "http://127.0.0.1:3000/",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "90004",
+      "risk": 1,
+      "url": "http://127.0.0.1:3000/_next/static/chunks/23ca1d599ee1964a.css",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "90004",
+      "risk": 1,
+      "url": "http://127.0.0.1:3000/_next/static/chunks/e152865abc998edd.js",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "90004",
+      "risk": 1,
+      "url": "http://127.0.0.1:3000/products",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "10096",
+      "risk": 1,
+      "url": "http://127.0.0.1:3000/_next/static/chunks/dece56492450250b.js",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "10096",
+      "risk": 1,
+      "url": "http://127.0.0.1:3000/_next/static/chunks/dece56492450250b.js",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "10019",
+      "risk": 0,
+      "url": "http://127.0.0.1:3000/cart",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "10049",
+      "risk": 0,
+      "url": "http://127.0.0.1:3000/",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "10049",
+      "risk": 0,
+      "url": "http://127.0.0.1:3000/",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "10049",
+      "risk": 0,
+      "url": "http://127.0.0.1:3000/products",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "10049",
+      "risk": 0,
+      "url": "http://127.0.0.1:3000/robots.txt",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "10049",
+      "risk": 0,
+      "url": "http://127.0.0.1:3000/sitemap.xml",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "10049",
+      "risk": 0,
+      "url": "http://127.0.0.1:3000/_next/static/chunks/23ca1d599ee1964a.css",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "10049",
+      "risk": 0,
+      "url": "http://127.0.0.1:3000/_next/static/chunks/435cc141f5e83354.js",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "10049",
+      "risk": 0,
+      "url": "http://127.0.0.1:3000/_next/static/chunks/55540ea595037919.js",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "10049",
+      "risk": 0,
+      "url": "http://127.0.0.1:3000/_next/static/chunks/e152865abc998edd.js",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "10049",
+      "risk": 0,
+      "url": "http://127.0.0.1:3000/_next/static/chunks/turbopack-ace1d8fd0a230d17.js",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    },
+    {
+      "pluginId": "10031",
+      "risk": 0,
+      "url": "http://127.0.0.1:3000/products?inStock=true",
+      "classification": "unreviewed",
+      "reason": null,
+      "blocked": false
+    }
+  ],
+  "revision": "9fb51766ea2c5bbb621a02a34e54c8c073a2bac4",
+  "workflowRun": 46797518056
+}
