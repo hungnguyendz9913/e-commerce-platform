@@ -1,6 +1,6 @@
 {
   "base": "ac26031902830f5c71d361e1e40a4ee110a0cdb7",
-  "implementation": "a4f4ca1ece6cc77d3cc672bc4e38ecad3106269a",
+  "implementation": "c8033a22869b6989ab4745661bd4f2092251e02d",
   "environment": {
     "node": "24.22.3",
     "postgres": "17.12",
@@ -106,6 +106,27 @@
       "projectExecutions": {
         "firefox": 20
       }
+    },
+    "catalogDocumentNavigation": {
+      "stats": {
+        "startTime": "2026-12-02T05:37:19.408Z",
+        "duration": 94862.567,
+        "expected": 24,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "chromium": 8,
+        "firefox": 8,
+        "mobile-chrome": 8
+      },
+      "runner": "Playwright 1.64.1",
+      "engines": {
+        "chromium": "156.0.8078.4",
+        "firefox": "157.0"
+      },
+      "stack": "Native production build behind Caddy HTTPS; container WebKit verified separately in CI"
     }
   },
   "ci": {
@@ -209,6 +230,43 @@
       "extendedStatus": "success",
       "mutationScore": 85.36,
       "mutationGate": 80
+    },
+    "verifiedRuntimeAndCatalog": {
+      "head": "c8033a22869b6989ab4745661bd4f2092251e02d",
+      "runId": 46818463538,
+      "status": "success",
+      "containerRuntime": {
+        "playwright": "1.64.1",
+        "libsoup": "3.6.6"
+      },
+      "fullBrowser": {
+        "passed": 269,
+        "configured": 269,
+        "reportedDuration": "4.2m"
+      },
+      "repeatedBrowser": {
+        "passed": 75,
+        "configured": 75,
+        "reportedDuration": "2.7m"
+      },
+      "browserProjects": [
+        "chromium",
+        "firefox",
+        "webkit",
+        "mobile-chrome",
+        "mobile-safari"
+      ],
+      "webJest": 77,
+      "apiJest": 271,
+      "httpContract": 131,
+      "postgresIntegration": 47,
+      "securityRunId": 46818463473,
+      "security": "success",
+      "extendedRunId": 46818463469,
+      "extended": "success",
+      "mutationScore": 85.36,
+      "mutationGate": 80,
+      "productionArtifactId": 15574367334
     }
   },
   "loginHydrationRegression": {
@@ -233,13 +291,13 @@
     "httpContractsPassed": 131,
     "typecheck": "success",
     "nativeWebKitApplicationExecution": "Unavailable: missing system multimedia libraries; launch attempts excluded from application execution counts.",
-    "containerVerification": "pending"
+    "containerVerification": "success"
   },
   "catalogCorrection": {
     "change": "Document navigation for server-rendered filter URLs and active-filter removal/reset",
     "componentCasesPassed": 4,
     "lint": "success",
     "typecheck": "success",
-    "containerVerification": "pending"
+    "containerVerification": "success"
   }
 }
