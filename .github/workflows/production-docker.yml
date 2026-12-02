@@ -149,6 +149,9 @@ jobs:
             --retry-max-time 40 --max-time 5 --output /dev/null https://localhost/
           npm ci
           playwright_version="$(node -p 'require("@playwright/test/package.json").version')"
+          docker run --rm --volume "$PWD:/work" --workdir /work \
+            "mcr.microsoft.com/playwright:v${playwright_version}-noble" \
+            node tools/quality/browser-runtime.mjs
           # The matching official image includes all three engines and system libraries.
           # Host apt mirrors must not block application verification indefinitely.
           docker run --rm --init --network host --ipc=host \
