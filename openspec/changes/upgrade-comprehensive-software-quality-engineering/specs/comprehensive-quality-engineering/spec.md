@@ -51,3 +51,11 @@ The system SHALL space serialization-conflict retries with bounded randomized ba
 #### Scenario: Retry exhaustion or unrelated failure
 - **WHEN** the retry budget is exhausted or the error is unrelated to serialization
 - **THEN** the original failure is propagated without additional attempts
+
+### Requirement: Explicit passive security review policy
+The system SHALL retain every passive scan finding and reject unreviewed medium/high findings, severity escalation, malformed reports and outdated or failed scanner execution. Reviewed existing debt and endpoint-specific false positives SHALL be documented explicitly without being reported as fixed.
+
+#### Scenario: A scan includes known and unknown findings
+- **WHEN** a finding matches the versioned severity and endpoint review policy
+- **THEN** it is reported with its debt or false-positive rationale
+- **AND** an unreviewed medium/high finding or severity escalation fails the gate
