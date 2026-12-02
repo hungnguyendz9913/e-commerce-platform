@@ -1,0 +1,7 @@
+# Browser runtime correction
+
+The previous repair is archived with its successfully executed implementation evidence. A subsequent documentation-only head exposed a separate runtime failure, so this change records the dependency correction independently.
+
+The WebKit trace has a completed authenticated home document, simultaneous failed speculative requests and a failed product document request. It is consistent with a networking-process failure, not proof of one specific native stack. The installed WebKit 2287 Linux bundle reports libsoup/3.6.5. Upstream [Playwright issue 42803](https://github.com/microsoft/playwright/issues/42803) identifies a use-after-free fixed in libsoup 3.6.6 and included in Playwright 1.64. Pin 1.64.1, which also contains the 1.64 patch fixes, rather than overriding native libraries or retrying navigation.
+
+Only the Playwright dependency family should change in the lockfile. Nx continues using its existing Playwright integration. CI selects its official image from the installed package version, so no independent image version can drift. Review release compatibility, list all configured cases, typecheck, run the HTTP contracts and verify the full 269 browser cases plus 75 required repetitions in the official container. Native WebKit execution may be unavailable when system multimedia libraries are missing; do not count launch failures as executed application evidence.

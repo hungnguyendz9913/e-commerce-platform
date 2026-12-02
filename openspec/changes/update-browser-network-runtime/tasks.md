@@ -1,0 +1,5 @@
+- [x] Inspect the final repetition failure and verify the affected installed library.
+- [ ] Validate the proposal and runtime spec delta before changing dependencies.
+- [ ] Pin the corrected browser runtime and inspect the lockfile scope.
+- [ ] Verify package/bundle versions, case inventory, types, HTTP contracts and complete CI.
+- [ ] Update actual evidence, archive the change and finish the reviewable PR without merging.
