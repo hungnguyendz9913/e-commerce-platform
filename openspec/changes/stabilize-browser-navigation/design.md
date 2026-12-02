@@ -9,4 +9,9 @@ Preserve production HTTPS cookies, Caddy routing, all five browser projects, zer
 Validate this change before implementation. Run focused deterministic regressions, affected unit/type/lint checks and production browser verification. Repeat the two journeys across the browser projects; a repetition count is not a count of new unique tests. Report any native/container boundary differences. Archive only after verification.
 
 ## Reproduction and comparison
+
 A native production build behind Caddy HTTPS reproduced the mobile history-to-detail blank region once in 48 executions (eight repetitions of each of two journeys on Chromium, Firefox and mobile Chromium). The checkout result had already fetched the order; the failed later client navigation did not mount detail content. Compare disabling speculative prefetch on mutable private order-detail links, with the actual click, route and field assertions unchanged. Treat this as a targeted workaround to be validated, not a confirmed upstream framework diagnosis.
+
+## Additional full-matrix evidence
+
+Run 46809542684 passed the original journeys and revised pending-image regression in all five profiles, but found an early WebKit login interaction losing the email value while password entry survived. The form accepts input before hydration attaches its controlled-state handlers. Disable credential controls in server markup and enable them after hydration, with a server-render/hydration regression. A separate Firefox home accessibility failure hangs during the initial axe script evaluation; investigate it without excluding rules or browsers, adding retries or changing global timeouts.
