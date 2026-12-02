@@ -188,6 +188,27 @@
         "failed": 1
       },
       "failure": "WebKit internal navigation error while opening the product page during authenticated profile accessibility setup."
+    },
+    "runtimeUpdate": {
+      "head": "c1575536ce5acadeb629adf69eaabbf34d304559",
+      "runId": 46816179361,
+      "containerRuntime": {
+        "playwright": "1.64.1",
+        "libsoup": "3.6.6"
+      },
+      "fullBrowser": {
+        "passed": 269,
+        "failed": 0
+      },
+      "repeatedBrowser": {
+        "passed": 74,
+        "failed": 1
+      },
+      "failure": "Distinct WebKit category link click completed with a correct href but produced no request or navigation.",
+      "extendedRunId": 46816179284,
+      "extendedStatus": "success",
+      "mutationScore": 85.36,
+      "mutationGate": 80
     }
   },
   "loginHydrationRegression": {
@@ -212,6 +233,13 @@
     "httpContractsPassed": 131,
     "typecheck": "success",
     "nativeWebKitApplicationExecution": "Unavailable: missing system multimedia libraries; launch attempts excluded from application execution counts.",
+    "containerVerification": "pending"
+  },
+  "catalogCorrection": {
+    "change": "Document navigation for server-rendered filter URLs and active-filter removal/reset",
+    "componentCasesPassed": 4,
+    "lint": "success",
+    "typecheck": "success",
     "containerVerification": "pending"
   }
 }
