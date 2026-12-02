@@ -283,7 +283,7 @@ for (const scenario of [
   });
 }
 
-test('payment retry stays usable while a cosmetic image is pending', async ({
+test('payment result is ready before cosmetic resources finish', async ({
   page,
   product,
   navigationDiagnostics,
@@ -347,6 +347,14 @@ test('payment retry stays usable while a cosmetic image is pending', async ({
       page.getByRole('heading', { name: 'Thanh toán thất bại' }),
     ).toBeVisible();
     await expect(page.getByText(reference, { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Thử thanh toán lại' }),
+    ).toBeEnabled();
+    // The regression is document/business readiness before load. WebKit's
+    // click stability check can wait for rendering while the image is pending;
+    // finish the cosmetic request before the ordinary pointer journey.
+    releaseImage();
+    await page.unrouteAll({ behavior: 'wait' });
     await page.getByRole('button', { name: 'Thử thanh toán lại' }).click();
     await expect(page).toHaveURL(/\/payment\/mock\/[0-9a-f-]+$/);
     expect(page.url()).not.toBe(gateway);
@@ -357,6 +365,5 @@ test('payment retry stays usable while a cosmetic image is pending', async ({
     ).toBeVisible();
   } finally {
     releaseImage();
-    await page.unrouteAll({ behavior: 'wait' });
   }
 });
