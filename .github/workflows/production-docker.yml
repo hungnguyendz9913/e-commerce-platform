@@ -148,8 +148,14 @@ jobs:
           curl --fail --silent --show-error --insecure --retry 10 --retry-all-errors \
             --retry-max-time 40 --max-time 5 --output /dev/null https://localhost/
           npm ci
-          npx playwright install --with-deps chromium firefox webkit
-          npm run e2e
+          playwright_version="$(node -p 'require("@playwright/test/package.json").version')"
+          # The matching official image includes all three engines and system libraries.
+          # Host apt mirrors must not block application verification indefinitely.
+          docker run --rm --init --network host --ipc=host \
+            --volume "$PWD:/work" --workdir /work \
+            --env CI=true --env BASE_URL --env NX_DAEMON --env NX_NO_CLOUD \
+            --env NX_WORKSPACE_DATA_DIRECTORY=/tmp/shopvn-browser-nx \
+            "mcr.microsoft.com/playwright:v${playwright_version}-noble" npm run e2e
       - name: Measure storefront catalog latency
         run: |
           mkdir -p test-output/k6
