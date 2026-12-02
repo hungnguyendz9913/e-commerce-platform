@@ -20,6 +20,10 @@ on:
       - 'deploy/k6/commerce.js'
 permissions:
   contents: read
+defaults:
+  run:
+    # Explicit bash enables pipefail so tee cannot hide benchmark or scan failures.
+    shell: bash
 concurrency:
   group: extended-quality-${{ github.ref }}
   cancel-in-progress: true
