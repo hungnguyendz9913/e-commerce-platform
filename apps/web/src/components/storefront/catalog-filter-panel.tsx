@@ -1,4 +1,4 @@
-import Link from "next/link";
+// Catalog GET filters intentionally use document navigation.
 import {
   PRICE_FILTERS,
   buildProductsHref,
@@ -17,12 +17,12 @@ export default function CatalogFilterPanel({
     <div className="rounded-xl border border-slate-200 bg-white p-4">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="font-bold text-slate-900">Bộ lọc</h2>
-        <Link
+        <a
           href="/products"
           className="text-xs font-semibold text-blue-600 transition hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
         >
           Xóa tất cả
-        </Link>
+        </a>
       </div>
 
       <FilterGroup title="Danh mục">
@@ -104,7 +104,7 @@ function FilterLink({
   children: React.ReactNode;
 }) {
   return (
-    <Link
+    <a
       href={href}
       className={`flex min-h-9 items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm transition focus:outline-none focus:ring-2 focus:ring-blue-500 ${
         active
@@ -113,6 +113,6 @@ function FilterLink({
       }`}
     >
       {children}
-    </Link>
+    </a>
   );
 }
