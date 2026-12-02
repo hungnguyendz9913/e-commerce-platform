@@ -13,6 +13,9 @@ on:
     paths:
       - '.github/workflows/quality-extended.yml'
       - 'stryker.config.mjs'
+      - 'apps/api/jest.mutation.config.cjs'
+      - 'tools/quality/**'
+      - 'docs/testing/zap-baseline.json'
       - 'deploy/quality/**'
       - 'deploy/k6/commerce.js'
 permissions:
@@ -73,7 +76,12 @@ jobs:
       - name: Start disposable production stack
         run: docker compose up -d --build --wait --wait-timeout 180
       - name: Prepare bounded deterministic dataset
-        run: npm run perf:prepare
+        run: |
+          if [ "$SHOPVN_PERF_PROFILE" != smoke ]; then
+            # Keep a long capacity run from degenerating into stock-exhaustion rejections.
+            export SHOPVN_PERF_USERS=40 SHOPVN_PERF_STOCK=100000
+          fi
+          npm run perf:prepare
       - name: Measure commerce workloads and committed invariants
         run: |
           node deploy/quality/performance-diagnostics.mjs & diagnostics_pid=$!
