@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Eye, EyeOff, Loader2, LogIn } from "lucide-react";
@@ -14,7 +14,16 @@ interface LoginFormProps {
   redirectTo?: string;
 }
 
+const subscribeToHydration = () => () => undefined;
+const clientReady = () => true;
+const serverReady = () => false;
+
 export default function LoginForm({ redirectTo }: LoginFormProps) {
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    clientReady,
+    serverReady,
+  );
   const router = useRouter();
   const safeRedirectTo = useMemo(
     () => sanitizeRedirectTo(redirectTo, ""),
@@ -116,6 +125,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
               id="login-email"
               type="email"
               autoComplete="email"
+              disabled={!hydrated}
               value={form.email}
               onChange={(event) => updateField("email", event.target.value)}
               className={`w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition focus:ring-2 ${
@@ -142,6 +152,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
                 id="login-password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
+                disabled={!hydrated}
                 value={form.password}
                 onChange={(event) =>
                   updateField("password", event.target.value)
@@ -155,6 +166,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
               />
               <button
                 type="button"
+                disabled={!hydrated}
                 className="absolute right-2 top-1/2 flex size-8 items-center justify-center -translate-y-1/2 rounded text-slate-400 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 onClick={() => setShowPassword((current) => !current)}
                 aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
@@ -182,7 +194,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={!hydrated || loading}
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-blue-400"
           >
             {loading ? <Loader2 className="size-4 animate-spin" /> : null}
