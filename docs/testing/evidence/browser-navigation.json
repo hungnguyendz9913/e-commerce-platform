@@ -175,6 +175,19 @@
         "securityRunId": 46811326265,
         "security": "success"
       }
+    },
+    "documentationHead": {
+      "head": "cdf953c1e76e6954cc20a920635459783faf537e",
+      "runId": 46812933635,
+      "fullBrowser": {
+        "passed": 269,
+        "failed": 0
+      },
+      "repeatedBrowser": {
+        "passed": 74,
+        "failed": 1
+      },
+      "failure": "WebKit internal navigation error while opening the product page during authenticated profile accessibility setup."
     }
   },
   "loginHydrationRegression": {
@@ -187,5 +200,18 @@
       "failed": 0
     },
     "verification": "Server HTML disables credential entry; hydration enables controls and preserves entered values; existing login redirects and validation pass."
+  },
+  "runtimeCorrection": {
+    "oldPlaywright": "1.60.0",
+    "oldDownloadedWebKitLibsoup": "3.6.5",
+    "targetPlaywright": "1.64.1",
+    "newDownloadedWebKitLibsoup": "3.6.6",
+    "upstreamIssue": "https://github.com/microsoft/playwright/issues/42803",
+    "exactNativeCrashStackConfirmed": false,
+    "inventory": 269,
+    "httpContractsPassed": 131,
+    "typecheck": "success",
+    "nativeWebKitApplicationExecution": "Unavailable: missing system multimedia libraries; launch attempts excluded from application execution counts.",
+    "containerVerification": "pending"
   }
 }

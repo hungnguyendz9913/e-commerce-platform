@@ -45,4 +45,12 @@ All 27 customer component cases, lint for nine projects and typecheck for eight 
 
 The same implementation passed lint, typecheck, 77 web Jest cases, 271 API Jest cases, 131 HTTP contracts, 47 PostgreSQL integration cases, deployment/authentication/SMTP smoke tests and the existing catalog latency thresholds. [Security analysis](https://github.com/hungnguyendz9913/e-commerce-platform/actions/runs/46811326265) also passed. Machine-readable evidence includes exact report stats and project counts; raw traces remain in GitHub Actions artifacts.
 
-The login change concerns client interaction readiness; authentication policy is unchanged. No API, database, payment policy, transaction boundary, dependency or global coverage threshold changes are included. This repair does not resolve the previously documented load-capacity or dependency/CSP debt.
+The login change concerns client interaction readiness; authentication policy is unchanged. No API, database, payment policy, transaction boundary or global coverage threshold changes are included. This repair does not resolve the previously documented load-capacity or dependency/CSP debt.
+
+## Subsequent runtime verification
+
+The final documentation-only head `cdf953c` exposed another failure in [run 46812933635](https://github.com/hungnguyendz9913/e-commerce-platform/actions/runs/46812933635): the full matrix passed 269/269, but repetitions passed 74/75. WebKit reported an internal error while opening a product page in accessibility setup, after several route requests failed together. This result supersedes any claim that the current PR head was entirely green; the earlier successful run remains historical evidence.
+
+The installed Playwright 1.60.0 WebKit bundle contains libsoup 3.6.5. Upstream [Playwright issue 42803](https://github.com/microsoft/playwright/issues/42803) documents a Linux networking use-after-free fixed in libsoup 3.6.6 and included in Playwright 1.64. The trace is consistent with a network-process failure, but no native core dump establishes that exact stack here. The follow-up pins Playwright 1.64.1; its downloaded bundle reports libsoup 3.6.6. Only the three Playwright packages and their removed optional fsevents entry change in the lockfile. The matching official image is still selected from the installed version.
+
+CI now verifies the exact package pin and fixed bundled library before running the unchanged browser checks. Inventory remains 269 cases. Typechecks and 131 HTTP contracts pass with the update. Native WebKit application execution is unavailable because the host lacks its multimedia libraries; bundle inspection is not counted as browser execution. Complete updated container verification is pending.
