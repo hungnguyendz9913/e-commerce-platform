@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 import { nxE2EPreset } from '@nx/playwright/preset';
 
-const reportDirectory = './test-output/playwright';
+const reportDirectory =
+  process.env['SHOPVN_E2E_REPORT_DIR'] ?? './test-output/playwright';
 const chromiumExecutable = process.env['PLAYWRIGHT_CHROMIUM_EXECUTABLE'];
 const baseURL = process.env['BASE_URL'] ?? 'http://localhost:3000';
 const { hostname, protocol } = new URL(baseURL);

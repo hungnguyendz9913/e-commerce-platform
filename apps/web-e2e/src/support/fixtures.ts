@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test as base } from '@playwright/test';
 import type { APIRequestContext, APIResponse, Page } from '@playwright/test';
+import { observeNavigation, type NavigationObservation } from './navigation';
 
 interface Account {
   email: string;
@@ -67,7 +68,9 @@ export const vnd = (amount: number) =>
 function requireLocalFixtureTarget(baseURL: string | undefined) {
   const hostname = baseURL && new URL(baseURL).hostname;
   if (!hostname || !['localhost', '127.0.0.1', '[::1]'].includes(hostname)) {
-    throw new Error('Mutating browser tests require a disposable ShopVN stack on loopback.');
+    throw new Error(
+      'Mutating browser tests require a disposable ShopVN stack on loopback.',
+    );
   }
 }
 
@@ -84,18 +87,30 @@ export async function selectCatalogCategory(page: Page, name: string) {
   if ((page.viewportSize()?.width ?? 1280) < 768) {
     await expect(toggle).toBeVisible();
     await toggle.click();
-    await page.locator('#mobile-catalog-filters').getByRole('link', { name, exact: true }).click();
+    await page
+      .locator('#mobile-catalog-filters')
+      .getByRole('link', { name, exact: true })
+      .click();
     return;
   }
-  await page.getByRole('complementary').getByRole('link', { name, exact: true }).click();
+  await page
+    .getByRole('complementary')
+    .getByRole('link', { name, exact: true })
+    .click();
 }
 
-async function sessionHeaders(request: APIRequestContext, { email, password }: Account) {
-  const response = await request.post('/api/auth/login', { data: { email, password } });
+async function sessionHeaders(
+  request: APIRequestContext,
+  { email, password }: Account,
+) {
+  const response = await request.post('/api/auth/login', {
+    data: { email, password },
+  });
   await expect(response).toBeOK();
 
   // The fixture HTTP client can use the production Secure cookies on loopback.
-  const sessionCookies = response.headersArray()
+  const sessionCookies = response
+    .headersArray()
     .filter(({ name }) => name.toLowerCase() === 'set-cookie')
     .map(({ value }) => value.split(';', 1)[0]);
   expect(sessionCookies).toHaveLength(2);
@@ -108,11 +123,32 @@ async function successfulJson<T>(response: APIResponse): Promise<T> {
 }
 
 export const test = base.extend<{
+  navigationDiagnostics: NavigationObservation;
   customer: Customer;
   productInput: ProductInput;
   product: Product;
   purchase: Purchase;
 }>({
+  navigationDiagnostics: [
+    async ({ page }, use, testInfo) => {
+      const observation = observeNavigation(page);
+      try {
+        await use(observation);
+      } finally {
+        try {
+          if (testInfo.status !== testInfo.expectedStatus) {
+            await testInfo.attach('navigation-state', {
+              body: JSON.stringify(await observation.snapshot(), null, 2),
+              contentType: 'application/json',
+            });
+          }
+        } finally {
+          observation.stop();
+        }
+      }
+    },
+    { auto: true },
+  ],
   customer: async ({ baseURL, browserName }, use) => {
     requireLocalFixtureTarget(baseURL);
     await use({
@@ -168,12 +204,18 @@ export const test = base.extend<{
         deliveryInfo: {
           recipientName: delivery.recipientName,
           recipientPhone: delivery.recipientPhone,
-          shippingAddress: [delivery.street, delivery.district, delivery.city].join(', '),
+          shippingAddress: [
+            delivery.street,
+            delivery.district,
+            delivery.city,
+          ].join(', '),
         },
         paymentProvider: 'COD',
       },
     });
-    const { order } = await successfulJson<{ order: Pick<Purchase, 'id' | 'orderNumber'> }>(checkout);
+    const { order } = await successfulJson<{
+      order: Pick<Purchase, 'id' | 'orderNumber'>;
+    }>(checkout);
     await use({ ...order, product });
   },
 });
