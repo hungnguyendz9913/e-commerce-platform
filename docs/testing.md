@@ -101,3 +101,7 @@ The PostgreSQL payment tests verify exact amount and currency validation, event 
 - Set `SHOPVN_TEST_API_ERRORS=1` to include integration API errors while debugging a failed case.
 - The Compose job runs on Ubuntu 24.04. Its browser runner uses the official Noble image matching the installed Playwright version, avoiding host apt-mirror setup stalls while retaining every engine and test.
 - Use `docker compose ps -a` and `docker compose logs postgres migrate api web mailpit` to diagnose a deployment failure. Open a failed browser trace using `npx playwright show-trace <trace.zip>`.
+
+## Browser navigation stability
+
+[Navigation reliability](testing/browser-navigation-reliability.md) records the reproduced blank order-detail navigation, payment reload readiness regression, privacy-safe failure diagnostics and the separate repeated-journey gate. The complete matrix and stability repetitions retain independent reports; either failure fails CI.

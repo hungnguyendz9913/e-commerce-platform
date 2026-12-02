@@ -1,0 +1,191 @@
+{
+  "base": "ac26031902830f5c71d361e1e40a4ee110a0cdb7",
+  "implementation": "a4f4ca1ece6cc77d3cc672bc4e38ecad3106269a",
+  "environment": {
+    "node": "24.22.3",
+    "postgres": "17.12",
+    "caddy": "2.11.9",
+    "stack": "Native production build behind Caddy HTTPS; dedicated shopvn_browser_test, two workers, zero retries, 45-second test budget"
+  },
+  "runs": {
+    "baseline": {
+      "stats": {
+        "startTime": "2026-12-02T03:51:15.395Z",
+        "duration": 137671.83299999998,
+        "expected": 47,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "chromium": 16,
+        "firefox": 16,
+        "mobile-chrome": 16
+      }
+    },
+    "prefetchComparison": {
+      "stats": {
+        "startTime": "2026-12-02T03:56:45.618Z",
+        "duration": 135039.473,
+        "expected": 48,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "chromium": 16,
+        "firefox": 16,
+        "mobile-chrome": 16
+      }
+    },
+    "pendingImageBefore": {
+      "stats": {
+        "startTime": "2026-12-02T04:00:33.626Z",
+        "duration": 47405.458,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "firefox": 1
+      }
+    },
+    "pendingImageAfter": {
+      "stats": {
+        "startTime": "2026-12-02T04:04:11.933Z",
+        "duration": 5990.317,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "firefox": 1
+      }
+    },
+    "nativeBeforeWebKitAdjustment": {
+      "stats": {
+        "startTime": "2026-12-02T04:07:10.034Z",
+        "duration": 162333.46,
+        "expected": 72,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "chromium": 24,
+        "firefox": 24,
+        "mobile-chrome": 24
+      }
+    },
+    "pendingImageReadinessRevised": {
+      "stats": {
+        "startTime": "2026-12-02T04:23:08.522Z",
+        "duration": 6650.485,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "chromium": 1,
+        "firefox": 1,
+        "mobile-chrome": 1
+      }
+    },
+    "firefoxHomeAccessibilityUnchanged": {
+      "stats": {
+        "startTime": "2026-12-02T04:35:53.982Z",
+        "duration": 38537.811,
+        "expected": 20,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "firefox": 20
+      }
+    }
+  },
+  "ci": {
+    "initialImplementation": {
+      "head": "510f367ebf3abf883f43570365756c076be8781e",
+      "runId": 46807688763,
+      "expected": 267,
+      "unexpected": 2,
+      "failures": "Synthetic pending-image case: WebKit and mobile Safari waited for pointer stability; original journeys passed in all five projects."
+    },
+    "revisedPendingImage": {
+      "head": "d1e8a52de41bc9cf439b3bdd3d4f0ca037406e22",
+      "runId": 46809542684,
+      "expected": 267,
+      "unexpected": 2,
+      "failures": "Firefox initial axe script evaluation timed out; WebKit login lost the email value during hydration. All original navigation journeys and revised pending-image checks passed in five profiles."
+    },
+    "verifiedImplementation": {
+      "head": "a4f4ca1ece6cc77d3cc672bc4e38ecad3106269a",
+      "runId": 46811326300,
+      "status": "success",
+      "browserReports": {
+        "playwright": {
+          "stats": {
+            "startTime": "2026-12-02T04:42:17.887Z",
+            "duration": 278025.05199999997,
+            "expected": 269,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "projectExecutions": {
+            "chromium": 75,
+            "firefox": 75,
+            "webkit": 75,
+            "mobile-chrome": 22,
+            "mobile-safari": 22
+          }
+        },
+        "playwright-reliability": {
+          "stats": {
+            "startTime": "2026-12-02T04:46:57.592Z",
+            "duration": 173193.528,
+            "expected": 75,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "projectExecutions": {
+            "chromium": 15,
+            "firefox": 15,
+            "webkit": 15,
+            "mobile-chrome": 15,
+            "mobile-safari": 15
+          }
+        }
+      },
+      "otherChecks": {
+        "webJest": 77,
+        "apiJest": 271,
+        "httpContract": 131,
+        "postgresIntegration": 47,
+        "lint": "success",
+        "typecheck": "success",
+        "deploymentSmoke": "success",
+        "catalogLatency": "success",
+        "securityRunId": 46811326265,
+        "security": "success"
+      }
+    }
+  },
+  "loginHydrationRegression": {
+    "before": {
+      "passed": 11,
+      "failed": 1
+    },
+    "after": {
+      "passed": 12,
+      "failed": 0
+    },
+    "verification": "Server HTML disables credential entry; hydration enables controls and preserves entered values; existing login redirects and validation pass."
+  }
+}
