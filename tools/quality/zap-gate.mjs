@@ -19,6 +19,7 @@ export function assessZap(report, policy) {
       const risk = Number(alert.riskcode);
       if (
         !/^\d+$/.test(pluginId) ||
+        !/^[0-3]$/.test(String(alert.riskcode)) ||
         !Number.isInteger(risk) ||
         risk < 0 ||
         risk > 3 ||

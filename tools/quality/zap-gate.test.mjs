@@ -50,5 +50,8 @@ test('scanner failures, foreign targets and outdated scanner warnings fail close
   const foreign = report('10038', 2);
   foreign.site[0].alerts[0].instances[0].uri = 'https://example.com/';
   assert.throws(() => assessZap(foreign, policy));
+  const malformedRisk = report('12345', 2);
+  malformedRisk.site[0].alerts[0].riskcode = '';
+  assert.throws(() => assessZap(malformedRisk, policy));
   assert.equal(assessZap(report('10116', 1), policy).passed, false);
 });
