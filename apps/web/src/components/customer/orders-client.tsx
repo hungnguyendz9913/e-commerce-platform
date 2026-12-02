@@ -135,6 +135,7 @@ function OrderCard({ order }: { order: CustomerOrderSummary }) {
         </p>
         <Link
           href={`/customer/orders/${order.id}`}
+          prefetch={false}
           className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
         >
           Xem chi tiết

@@ -1,0 +1,8 @@
+- [x] Inspect post-merge logs, trace/network records and source.
+- [x] Validate proposal and testing-infrastructure delta.
+- [x] Reproduce affected navigation in repeated production-build runs.
+- [x] Implement the smallest evidenced correction with a regression check.
+- [x] Preserve assertions, browser engines, timeouts and zero automatic retries.
+- [x] Diagnose the additional login hydration race and preserve accessibility checks.
+- [x] Verify focused repetitions and complete CI browser matrix.
+- [x] Document actual results, archive and open a reviewable PR without merging.

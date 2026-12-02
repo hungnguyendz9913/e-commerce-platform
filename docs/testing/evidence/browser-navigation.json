@@ -1,0 +1,303 @@
+{
+  "base": "ac26031902830f5c71d361e1e40a4ee110a0cdb7",
+  "implementation": "c8033a22869b6989ab4745661bd4f2092251e02d",
+  "environment": {
+    "node": "24.22.3",
+    "postgres": "17.12",
+    "caddy": "2.11.9",
+    "stack": "Native production build behind Caddy HTTPS; dedicated shopvn_browser_test, two workers, zero retries, 45-second test budget"
+  },
+  "runs": {
+    "baseline": {
+      "stats": {
+        "startTime": "2026-12-02T03:51:15.395Z",
+        "duration": 137671.83299999998,
+        "expected": 47,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "chromium": 16,
+        "firefox": 16,
+        "mobile-chrome": 16
+      }
+    },
+    "prefetchComparison": {
+      "stats": {
+        "startTime": "2026-12-02T03:56:45.618Z",
+        "duration": 135039.473,
+        "expected": 48,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "chromium": 16,
+        "firefox": 16,
+        "mobile-chrome": 16
+      }
+    },
+    "pendingImageBefore": {
+      "stats": {
+        "startTime": "2026-12-02T04:00:33.626Z",
+        "duration": 47405.458,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "firefox": 1
+      }
+    },
+    "pendingImageAfter": {
+      "stats": {
+        "startTime": "2026-12-02T04:04:11.933Z",
+        "duration": 5990.317,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "firefox": 1
+      }
+    },
+    "nativeBeforeWebKitAdjustment": {
+      "stats": {
+        "startTime": "2026-12-02T04:07:10.034Z",
+        "duration": 162333.46,
+        "expected": 72,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "chromium": 24,
+        "firefox": 24,
+        "mobile-chrome": 24
+      }
+    },
+    "pendingImageReadinessRevised": {
+      "stats": {
+        "startTime": "2026-12-02T04:23:08.522Z",
+        "duration": 6650.485,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "chromium": 1,
+        "firefox": 1,
+        "mobile-chrome": 1
+      }
+    },
+    "firefoxHomeAccessibilityUnchanged": {
+      "stats": {
+        "startTime": "2026-12-02T04:35:53.982Z",
+        "duration": 38537.811,
+        "expected": 20,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "firefox": 20
+      }
+    },
+    "catalogDocumentNavigation": {
+      "stats": {
+        "startTime": "2026-12-02T05:37:19.408Z",
+        "duration": 94862.567,
+        "expected": 24,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "projectExecutions": {
+        "chromium": 8,
+        "firefox": 8,
+        "mobile-chrome": 8
+      },
+      "runner": "Playwright 1.64.1",
+      "engines": {
+        "chromium": "156.0.8078.4",
+        "firefox": "157.0"
+      },
+      "stack": "Native production build behind Caddy HTTPS; container WebKit verified separately in CI"
+    }
+  },
+  "ci": {
+    "initialImplementation": {
+      "head": "510f367ebf3abf883f43570365756c076be8781e",
+      "runId": 46807688763,
+      "expected": 267,
+      "unexpected": 2,
+      "failures": "Synthetic pending-image case: WebKit and mobile Safari waited for pointer stability; original journeys passed in all five projects."
+    },
+    "revisedPendingImage": {
+      "head": "d1e8a52de41bc9cf439b3bdd3d4f0ca037406e22",
+      "runId": 46809542684,
+      "expected": 267,
+      "unexpected": 2,
+      "failures": "Firefox initial axe script evaluation timed out; WebKit login lost the email value during hydration. All original navigation journeys and revised pending-image checks passed in five profiles."
+    },
+    "verifiedImplementation": {
+      "head": "a4f4ca1ece6cc77d3cc672bc4e38ecad3106269a",
+      "runId": 46811326300,
+      "status": "success",
+      "browserReports": {
+        "playwright": {
+          "stats": {
+            "startTime": "2026-12-02T04:42:17.887Z",
+            "duration": 278025.05199999997,
+            "expected": 269,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "projectExecutions": {
+            "chromium": 75,
+            "firefox": 75,
+            "webkit": 75,
+            "mobile-chrome": 22,
+            "mobile-safari": 22
+          }
+        },
+        "playwright-reliability": {
+          "stats": {
+            "startTime": "2026-12-02T04:46:57.592Z",
+            "duration": 173193.528,
+            "expected": 75,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "projectExecutions": {
+            "chromium": 15,
+            "firefox": 15,
+            "webkit": 15,
+            "mobile-chrome": 15,
+            "mobile-safari": 15
+          }
+        }
+      },
+      "otherChecks": {
+        "webJest": 77,
+        "apiJest": 271,
+        "httpContract": 131,
+        "postgresIntegration": 47,
+        "lint": "success",
+        "typecheck": "success",
+        "deploymentSmoke": "success",
+        "catalogLatency": "success",
+        "securityRunId": 46811326265,
+        "security": "success"
+      }
+    },
+    "documentationHead": {
+      "head": "cdf953c1e76e6954cc20a920635459783faf537e",
+      "runId": 46812933635,
+      "fullBrowser": {
+        "passed": 269,
+        "failed": 0
+      },
+      "repeatedBrowser": {
+        "passed": 74,
+        "failed": 1
+      },
+      "failure": "WebKit internal navigation error while opening the product page during authenticated profile accessibility setup."
+    },
+    "runtimeUpdate": {
+      "head": "c1575536ce5acadeb629adf69eaabbf34d304559",
+      "runId": 46816179361,
+      "containerRuntime": {
+        "playwright": "1.64.1",
+        "libsoup": "3.6.6"
+      },
+      "fullBrowser": {
+        "passed": 269,
+        "failed": 0
+      },
+      "repeatedBrowser": {
+        "passed": 74,
+        "failed": 1
+      },
+      "failure": "Distinct WebKit category link click completed with a correct href but produced no request or navigation.",
+      "extendedRunId": 46816179284,
+      "extendedStatus": "success",
+      "mutationScore": 85.36,
+      "mutationGate": 80
+    },
+    "verifiedRuntimeAndCatalog": {
+      "head": "c8033a22869b6989ab4745661bd4f2092251e02d",
+      "runId": 46818463538,
+      "status": "success",
+      "containerRuntime": {
+        "playwright": "1.64.1",
+        "libsoup": "3.6.6"
+      },
+      "fullBrowser": {
+        "passed": 269,
+        "configured": 269,
+        "reportedDuration": "4.2m"
+      },
+      "repeatedBrowser": {
+        "passed": 75,
+        "configured": 75,
+        "reportedDuration": "2.7m"
+      },
+      "browserProjects": [
+        "chromium",
+        "firefox",
+        "webkit",
+        "mobile-chrome",
+        "mobile-safari"
+      ],
+      "webJest": 77,
+      "apiJest": 271,
+      "httpContract": 131,
+      "postgresIntegration": 47,
+      "securityRunId": 46818463473,
+      "security": "success",
+      "extendedRunId": 46818463469,
+      "extended": "success",
+      "mutationScore": 85.36,
+      "mutationGate": 80,
+      "productionArtifactId": 15574367334
+    }
+  },
+  "loginHydrationRegression": {
+    "before": {
+      "passed": 11,
+      "failed": 1
+    },
+    "after": {
+      "passed": 12,
+      "failed": 0
+    },
+    "verification": "Server HTML disables credential entry; hydration enables controls and preserves entered values; existing login redirects and validation pass."
+  },
+  "runtimeCorrection": {
+    "oldPlaywright": "1.60.0",
+    "oldDownloadedWebKitLibsoup": "3.6.5",
+    "targetPlaywright": "1.64.1",
+    "newDownloadedWebKitLibsoup": "3.6.6",
+    "upstreamIssue": "https://github.com/microsoft/playwright/issues/42803",
+    "exactNativeCrashStackConfirmed": false,
+    "inventory": 269,
+    "httpContractsPassed": 131,
+    "typecheck": "success",
+    "nativeWebKitApplicationExecution": "Unavailable: missing system multimedia libraries; launch attempts excluded from application execution counts.",
+    "containerVerification": "success"
+  },
+  "catalogCorrection": {
+    "change": "Document navigation for server-rendered filter URLs and active-filter removal/reset",
+    "componentCasesPassed": 4,
+    "lint": "success",
+    "typecheck": "success",
+    "containerVerification": "success"
+  }
+}

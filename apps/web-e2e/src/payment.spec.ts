@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { reloadPaymentResult } from './support/navigation';
 import {
   adminAccount,
   delivery,
@@ -64,7 +65,7 @@ test('checks out through the mock gateway and verifies matching customer and adm
   await expect(
     result.getByRole('heading', { name: 'Đang chờ xác nhận thanh toán' }),
   ).toBeVisible();
-  await result.reload();
+  await reloadPaymentResult(result);
   await expect(
     result.getByRole('heading', { name: 'Đang chờ xác nhận thanh toán' }),
   ).toBeVisible();
@@ -117,7 +118,7 @@ test('a failed payment stays failed after refresh and can be retried on the same
     page.getByRole('heading', { name: 'Thanh toán thất bại' }),
   ).toBeVisible();
   const reference = await page.getByText(/^ORD-\d+-\d+$/).innerText();
-  await page.reload();
+  await reloadPaymentResult(page);
   await expect(
     page.getByRole('heading', { name: 'Thanh toán thất bại' }),
   ).toBeVisible();
@@ -164,7 +165,7 @@ test('an earlier result follows the order across tabs and preserves both attempt
     await expect(
       oldResult.getByRole('heading', { name: 'Thanh toán thành công' }),
     ).toBeVisible();
-    await oldResult.reload();
+    await reloadPaymentResult(oldResult);
     await expect(
       oldResult.getByRole('heading', { name: 'Thanh toán thành công' }),
     ).toBeVisible();
@@ -264,7 +265,7 @@ for (const scenario of [
     await expect(
       page.getByRole('heading', { name: scenario.title }),
     ).toBeVisible();
-    await page.reload();
+    await reloadPaymentResult(page);
     await expect(
       page.getByRole('heading', { name: scenario.title }),
     ).toBeVisible();
@@ -281,3 +282,88 @@ for (const scenario of [
     ).toBeVisible();
   });
 }
+
+test('payment result is ready before cosmetic resources finish', async ({
+  page,
+  product,
+  navigationDiagnostics,
+}, testInfo) => {
+  await openCheckout(page, product.id);
+  const gateway = page.url();
+  await page.getByRole('button', { name: 'Mô phỏng thất bại' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Thanh toán thất bại' }),
+  ).toBeVisible();
+  const reference = await page.getByText(/^ORD-\d+-\d+$/).innerText();
+  let releaseImage!: () => void;
+  const imageReleased = new Promise<void>((resolve) => {
+    releaseImage = resolve;
+  });
+  let imageStarted!: () => void;
+  const imageRequested = new Promise<void>((resolve) => {
+    imageStarted = resolve;
+  });
+  await page.route('**/__quality/pending-image.gif', async (route) => {
+    imageStarted();
+    await imageReleased;
+    await route.fulfill({
+      contentType: 'image/gif',
+      body: Buffer.from(
+        'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+        'base64',
+      ),
+    });
+  });
+  await page.addInitScript(() => {
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        if (location.pathname !== '/payment-result') return;
+        const image = document.createElement('img');
+        image.id = 'pending-cosmetic-image';
+        image.alt = '';
+        image.src = '/__quality/pending-image.gif';
+        document.body.append(image);
+      },
+      { once: true },
+    );
+  });
+  try {
+    await reloadPaymentResult(page);
+    await imageRequested;
+    const navigation = await navigationDiagnostics.snapshot();
+    expect(navigation.documentState?.readyState).toBe('interactive');
+    expect(
+      navigation.pendingRequests.some(
+        (request) => request.pathname === '/__quality/pending-image.gif',
+      ),
+    ).toBe(true);
+    await testInfo.attach('pending-image-navigation-state', {
+      body: JSON.stringify(navigation, null, 2),
+      contentType: 'application/json',
+    });
+    await expect(page.locator('#pending-cosmetic-image')).toBeAttached();
+    await expect(
+      page.getByRole('heading', { name: 'Thanh toán thất bại' }),
+    ).toBeVisible();
+    await expect(page.getByText(reference, { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Thử thanh toán lại' }),
+    ).toBeEnabled();
+    // The regression is document/business readiness before load. WebKit's
+    // click stability check can wait for rendering while the image is pending;
+    // finish the cosmetic request before the ordinary pointer journey.
+    releaseImage();
+    await page.unrouteAll({ behavior: 'wait' });
+    await page.getByRole('button', { name: 'Thử thanh toán lại' }).click();
+    await expect(page).toHaveURL(/\/payment\/mock\/[0-9a-f-]+$/);
+    expect(page.url()).not.toBe(gateway);
+    await expect(page.getByText(reference, { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Mô phỏng thành công' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Thanh toán thành công' }),
+    ).toBeVisible();
+  } finally {
+    releaseImage();
+  }
+});

@@ -1,4 +1,4 @@
-import Link from "next/link";
+// Catalog GET filters intentionally use document navigation.
 import { X } from "lucide-react";
 import {
   PRICE_FILTERS,
@@ -58,21 +58,21 @@ export default function CatalogActiveFilters({
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
       {chips.map((chip) => (
-        <Link
+        <a
           key={chip.label}
           href={chip.href}
           className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700 transition hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
         >
           {chip.label}
           <X className="size-3" aria-hidden="true" />
-        </Link>
+        </a>
       ))}
-      <Link
+      <a
         href="/products"
         className="rounded-full px-3 py-1 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
       >
         Xóa tất cả
-      </Link>
+      </a>
     </div>
   );
 }
