@@ -1,0 +1,334 @@
+{
+  "revision": "0fdf69b751b0361294d05f2e2171763c2cecdea1",
+  "command": "NX_ISOLATE_PLUGINS=false NX_DAEMON=false NX_NO_CLOUD=true npm run test:coverage",
+  "targets": {
+    "api": {
+      "coverage": {
+        "total": {
+          "statements": 80.27,
+          "branches": 61.41,
+          "functions": 67.24,
+          "lines": 80.25
+        },
+        "domains": {
+          "addresses": {
+            "statements": 66.15,
+            "branches": 37.84,
+            "functions": 42.86,
+            "lines": 66.15
+          },
+          "app.controller.ts": {
+            "statements": 100.0,
+            "branches": 50.0,
+            "functions": 100.0,
+            "lines": 100.0
+          },
+          "app.module.ts": {
+            "statements": 0.0,
+            "branches": 100,
+            "functions": 100,
+            "lines": 0.0
+          },
+          "app.service.ts": {
+            "statements": 100.0,
+            "branches": 100,
+            "functions": 100.0,
+            "lines": 100.0
+          },
+          "auth": {
+            "statements": 86.29,
+            "branches": 76.0,
+            "functions": 75.38,
+            "lines": 86.1
+          },
+          "bootstrap": {
+            "statements": 0.0,
+            "branches": 0.0,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "carts": {
+            "statements": 59.06,
+            "branches": 40.62,
+            "functions": 40.74,
+            "lines": 59.06
+          },
+          "categories": {
+            "statements": 78.87,
+            "branches": 75.51,
+            "functions": 53.19,
+            "lines": 79.71
+          },
+          "checkout": {
+            "statements": 91.78,
+            "branches": 61.25,
+            "functions": 79.41,
+            "lines": 91.55
+          },
+          "dashboard": {
+            "statements": 75.0,
+            "branches": 17.39,
+            "functions": 50.0,
+            "lines": 74.67
+          },
+          "inventory": {
+            "statements": 94.52,
+            "branches": 74.0,
+            "functions": 94.12,
+            "lines": 94.52
+          },
+          "orders": {
+            "statements": 74.65,
+            "branches": 49.7,
+            "functions": 65.31,
+            "lines": 74.16
+          },
+          "payments": {
+            "statements": 90.27,
+            "branches": 74.04,
+            "functions": 88.89,
+            "lines": 91.7
+          },
+          "products": {
+            "statements": 89.87,
+            "branches": 64.67,
+            "functions": 92.86,
+            "lines": 89.7
+          },
+          "user-role": {
+            "statements": 84.0,
+            "branches": 50.0,
+            "functions": 57.14,
+            "lines": 84.0
+          },
+          "users": {
+            "statements": 73.08,
+            "branches": 63.27,
+            "functions": 35.9,
+            "lines": 72.82
+          },
+          "vouchers": {
+            "statements": 60.95,
+            "branches": 43.97,
+            "functions": 48.08,
+            "lines": 60.12
+          }
+        }
+      },
+      "counts": {
+        "numPassedTests": 271,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "numTotalTestSuites": 38,
+        "startTime": 1796178411057
+      },
+      "durationSeconds": 8.723
+    },
+    "web": {
+      "coverage": {
+        "total": {
+          "statements": 46.33,
+          "branches": 47.35,
+          "functions": 42.45,
+          "lines": 47.42
+        },
+        "domains": {
+          "app/(storefront)": {
+            "statements": 8.47,
+            "branches": 3.23,
+            "functions": 7.14,
+            "lines": 8.77
+          },
+          "app/admin": {
+            "statements": 0.0,
+            "branches": 0.0,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "app/api": {
+            "statements": 0.0,
+            "branches": 0.0,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "app/cart": {
+            "statements": 0.0,
+            "branches": 100,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "app/checkout": {
+            "statements": 0.0,
+            "branches": 100,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "app/customer": {
+            "statements": 0.0,
+            "branches": 0.0,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "app/forbidden": {
+            "statements": 0.0,
+            "branches": 100,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "app/forgot-password": {
+            "statements": 0.0,
+            "branches": 100,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "app/global-error.tsx": {
+            "statements": 0.0,
+            "branches": 100,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "app/layout.tsx": {
+            "statements": 0.0,
+            "branches": 100,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "app/login": {
+            "statements": 0.0,
+            "branches": 0.0,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "app/not-found.tsx": {
+            "statements": 0.0,
+            "branches": 100,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "app/payment": {
+            "statements": 0.0,
+            "branches": 0.0,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "app/payment-result": {
+            "statements": 83.33,
+            "branches": 42.86,
+            "functions": 100.0,
+            "lines": 100.0
+          },
+          "app/register": {
+            "statements": 0.0,
+            "branches": 100,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "app/reset-password": {
+            "statements": 0.0,
+            "branches": 100,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "app/unauthorized": {
+            "statements": 0.0,
+            "branches": 100,
+            "functions": 0.0,
+            "lines": 0.0
+          },
+          "components/admin": {
+            "statements": 41.67,
+            "branches": 37.06,
+            "functions": 38.6,
+            "lines": 41.34
+          },
+          "components/auth": {
+            "statements": 78.75,
+            "branches": 65.25,
+            "functions": 79.31,
+            "lines": 79.22
+          },
+          "components/commerce": {
+            "statements": 77.98,
+            "branches": 73.31,
+            "functions": 70.0,
+            "lines": 81.61
+          },
+          "components/customer": {
+            "statements": 63.14,
+            "branches": 46.34,
+            "functions": 51.22,
+            "lines": 63.96
+          },
+          "components/hero.tsx": {
+            "statements": 100.0,
+            "branches": 100,
+            "functions": 100.0,
+            "lines": 100.0
+          },
+          "components/homepage.tsx": {
+            "statements": 91.67,
+            "branches": 68.75,
+            "functions": 85.71,
+            "lines": 91.67
+          },
+          "components/storefront": {
+            "statements": 10.71,
+            "branches": 9.09,
+            "functions": 3.7,
+            "lines": 11.11
+          },
+          "components/ui": {
+            "statements": 66.67,
+            "branches": 76.92,
+            "functions": 42.86,
+            "lines": 68.57
+          },
+          "lib/admin": {
+            "statements": 51.27,
+            "branches": 61.36,
+            "functions": 43.1,
+            "lines": 52.72
+          },
+          "lib/auth": {
+            "statements": 39.05,
+            "branches": 49.23,
+            "functions": 27.78,
+            "lines": 37.58
+          },
+          "lib/commerce": {
+            "statements": 54.44,
+            "branches": 38.82,
+            "functions": 62.16,
+            "lines": 53.89
+          },
+          "lib/customer": {
+            "statements": 78.79,
+            "branches": 80.88,
+            "functions": 83.87,
+            "lines": 81.05
+          },
+          "lib/storefront": {
+            "statements": 42.35,
+            "branches": 35.56,
+            "functions": 47.62,
+            "lines": 44.81
+          },
+          "middleware.ts": {
+            "statements": 0.0,
+            "branches": 0.0,
+            "functions": 0.0,
+            "lines": 0.0
+          }
+        }
+      },
+      "counts": {
+        "numPassedTests": 76,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "numTotalTestSuites": 10,
+        "startTime": 1796178411738
+      },
+      "durationSeconds": 4.011
+    }
+  }
+}

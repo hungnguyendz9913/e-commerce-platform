@@ -238,3 +238,9 @@ This project is licensed under the MIT License.
 ## Demonstration payments
 
 Enable `PAYMENT_MOCK_ENABLED=true` on an isolated demo deployment and generate `PAYMENT_MOCK_SIGNING_SECRET` with `openssl rand -hex 32`. Checkout then offers the simulated gateway. It moves no money and uses no merchant credentials. [Payment architecture](docs/payments.md) · [Deployment](docs/deployment.md) · [Testing](docs/testing.md)
+
+### Quality engineering
+
+[Testing commands](docs/testing.md) · [Strategy](docs/testing/testing-strategy.md) · [Measured engineering report](docs/testing/engineering-report.md)
+
+The test layers include Jest/Testing Library, stubbed HTTP contracts, real PostgreSQL concurrency and rollback checks, desktop/mobile Playwright journeys, axe accessibility, reproducible fast-check properties, selected Stryker mutations, bounded k6 workloads, dependency/secret/static scans and isolated restart recovery. Pull-request verification preserves the production Compose stack; expensive campaigns have dedicated manual/scheduled execution. Reports identify measured results and remaining risks.

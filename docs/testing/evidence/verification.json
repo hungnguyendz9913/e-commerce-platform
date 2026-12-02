@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-02",
+  "measuredImplementationRevision": "9fb51766ea2c5bbb621a02a34e54c8c073a2bac4",
+  "baselineRevision": "c6ec74b3bb7f14db5b2e2c89f91353ce4a8aeb8b",
+  "applicationSourceChangedAfterMeasurements": false,
+  "additionalHardening": "Malformed passive-scan risk fields rejected; four local Node cases, retained real ZAP report and synthetic pipeline exit probe verified before archival.",
+  "local": {
+    "node": "24.22.3",
+    "lintProjects": 9,
+    "typecheckProjects": 8,
+    "apiTests": 271,
+    "webTests": 76,
+    "contractTests": 131,
+    "postgresCases": 47,
+    "repeatedPostgresCases": 125,
+    "repeats": 5,
+    "nodeGateTests": 4,
+    "soakExitCode": 99
+  },
+  "ci": {
+    "applicationQualityNode": "22",
+    "productionRun": 46797517915,
+    "extendedRun": 46797518056,
+    "securityRun": 46797517959,
+    "allThreeWorkflowsPassed": true,
+    "browserExpected": 264,
+    "browserSkipped": 0,
+    "browserUnexpected": 0,
+    "browserFlaky": 0,
+    "jobLogSpans": [
+      {
+        "id": 143175248200,
+        "name": "quality",
+        "firstLogAt": "2026-12-02T02:46:10.5357459Z",
+        "lastLogAt": "2026-12-02T02:48:22.4164562Z",
+        "logSpanSeconds": 131.881
+      },
+      {
+        "id": 143175248741,
+        "name": "postgres-integration",
+        "firstLogAt": "2026-12-02T02:46:11.3562150Z",
+        "lastLogAt": "2026-12-02T02:48:06.0269979Z",
+        "logSpanSeconds": 114.67
+      },
+      {
+        "id": 143175171034,
+        "name": "codeql",
+        "firstLogAt": "2026-12-02T02:46:00.5417424Z",
+        "lastLogAt": "2026-12-02T02:47:10.0505853Z",
+        "logSpanSeconds": 69.509
+      },
+      {
+        "id": 143175171384,
+        "name": "dependencies-and-secrets",
+        "firstLogAt": "2026-12-02T02:46:00.6574384Z",
+        "lastLogAt": "2026-12-02T02:47:12.2680475Z",
+        "logSpanSeconds": 71.611
+      },
+      {
+        "id": 143175276581,
+        "name": "performance-and-recovery",
+        "firstLogAt": "2026-12-02T02:46:15.1163406Z",
+        "lastLogAt": "2026-12-02T02:53:29.7157091Z",
+        "logSpanSeconds": 434.599
+      },
+      {
+        "id": 143175248547,
+        "name": "compose-smoke",
+        "firstLogAt": "2026-12-02T02:46:10.5611300Z",
+        "lastLogAt": "2026-12-02T02:54:46.8686536Z",
+        "logSpanSeconds": 516.307
+      },
+      {
+        "id": 143175276819,
+        "name": "mutation",
+        "firstLogAt": "2026-12-02T02:46:15.0805479Z",
+        "lastLogAt": "2026-12-02T02:50:26.5341279Z",
+        "logSpanSeconds": 251.454
+      }
+    ]
+  },
+  "archive": {
+    "path": "openspec/changes/archive/2026-12-02-upgrade-comprehensive-software-quality-engineering",
+    "changeStrictValidationPassed": true,
+    "promotedSpecStrictValidationPassed": true,
+    "globalStrict": {
+      "passed": 23,
+      "failed": 1,
+      "existingFailure": "cart-api-e2e-tests placeholder Purpose, already present at baseline"
+    }
+  },
+  "limitations": [
+    "Fresh main-only browser/CI duration baseline was not executed; original matrix and intermediate feature evidence are distinguished.",
+    "Backend/frontend broad coverage targets are not met; measured existing floors were strengthened.",
+    "Load/stress/spike/soak strict zero-error gates failed despite committed invariants passing.",
+    "Production dependency debt, three newly affected moderate tooling entries and confirmed CSP debt remain open.",
+    "Native long profiles use shared host resources; no production capacity ceiling or per-process native CPU/RSS claim."
+  ],
+  "finalHeadVerification": "Final report/archive commits are reverified separately; inspect PR #6 checks for the exact final head."
+}

@@ -1,6 +1,6 @@
 # Fresh audit — 2026-12-01
 
-Source: `c6ec74b` (main after PR #5). Node 24.22.3, Linux x64. Raw full-source per-file measurements: [baseline.json](baseline.json). `NX_ISOLATE_PLUGINS=false NX_DAEMON=false NX_NO_CLOUD=true npm run test:coverage` passes 186 API tests / 34 suites and 62 web tests / 8 suites, zero failed or skipped. Jest reports 8.356 s API and 4.255 s web including coverage/reporting. These supersede historical measurements in testing.md.
+Source: `c6ec74b` (main after PR #5). Node 24.22.3, Linux x64. Full-source totals and business-domain measurements: [baseline.json](baseline.json). `NX_ISOLATE_PLUGINS=false NX_DAEMON=false NX_NO_CLOUD=true npm run test:coverage` passes 186 API tests / 34 suites and 62 web tests / 8 suites, zero failed or skipped. Jest reports 8.356 s API and 4.255 s web including coverage/reporting. These supersede historical measurements in testing.md.
 
 | Target | Statements | Branches | Functions | Lines |
 | ------ | ---------: | -------: | --------: | ----: |
@@ -31,3 +31,5 @@ Existing full-source coverage includes untested modules; backend repositories an
 ## Baseline execution boundaries
 
 Unit/component and stubbed HTTP suites run locally. Initially no Docker, PostgreSQL, k6 or browser engines are installed. Native PostgreSQL can potentially be provisioned in scratch without changing repository dependencies. Production Compose requires Docker and remains a distinct verification boundary. CI durations and benchmark throughput must come from actual runs, never from this static audit. Detailed execution outcomes are recorded in the final report.
+
+The expanded verification completed on 2026-12-02. Baseline HTTP execution passed 117 cases and native PostgreSQL passed 43. A new main-only production browser/CI baseline was unavailable locally because Docker/system WebKit dependencies were absent; the 177-case base matrix was inventoried and an intermediate feature CI ran that original matrix. Current production CI subsequently ran every original case plus the additions (264 passed). Native before/after retry benchmarks are identified by their campaign scope and are not misrepresented as an executed main-only storefront benchmark. See the engineering report for these execution distinctions.

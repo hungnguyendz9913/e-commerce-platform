@@ -1,0 +1,259 @@
+{
+  "revision": "9fb51766ea2c5bbb621a02a34e54c8c073a2bac4",
+  "apiSourceUnchanged": "0fdf69b",
+  "command": "k6 run --summary-export=<fresh-disposable-directory>/mixed.json deploy/k6/commerce.js",
+  "profile": "soak",
+  "fixtureUsers": 5,
+  "products": 100,
+  "initialOrdinaryStock": 100000,
+  "exitCode": 99,
+  "elapsedSeconds": 1830.19147619,
+  "metrics": {
+    "data_received": {
+      "count": 680589343,
+      "rate": 371867.8356085542
+    },
+    "http_req_duration": {
+      "avg": 14.533588842478771,
+      "min": 1.116131,
+      "med": 5.82944,
+      "p(95)": 22.889054000000016,
+      "p(99)": 206.12094196000024,
+      "max": 1076.215347
+    },
+    "http_req_sending": {
+      "max": 11.422427,
+      "avg": 0.014796882736880611,
+      "min": 0.002954,
+      "med": 0.009515,
+      "p(95)": 0.031908,
+      "p(99)": 0.06506052000000026
+    },
+    "http_req_blocked": {
+      "avg": 0.003111981338570414,
+      "min": 0.000721,
+      "med": 0.002324,
+      "p(95)": 0.004347,
+      "p(99)": 0.01621428000000003,
+      "max": 5.148553
+    },
+    "http_req_connecting": {
+      "p(95)": 0,
+      "p(99)": 0,
+      "max": 0.786591,
+      "avg": 3.793821036432599e-6,
+      "min": 0,
+      "med": 0
+    },
+    "http_req_tls_handshaking": {
+      "med": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "max": 0,
+      "avg": 0,
+      "min": 0
+    },
+    "vus": {
+      "min": 0,
+      "max": 5,
+      "value": 5
+    },
+    "business_operations{workload:payment}": {
+      "count": 40735,
+      "rate": 22.257234027119427,
+      "thresholds": {
+        "count>0": false
+      }
+    },
+    "http_req_waiting": {
+      "avg": 14.47276139565095,
+      "min": 1.085275,
+      "med": 5.769751,
+      "p(95)": 22.81890840000001,
+      "p(99)": 206.06638696000005,
+      "max": 1076.167955
+    },
+    "data_sent": {
+      "count": 356094585,
+      "rate": 194566.84703903206
+    },
+    "business_operations{workload:checkout}": {
+      "count": 41199,
+      "rate": 22.51075941287083,
+      "thresholds": {
+        "count>0": false
+      }
+    },
+    "http_req_failed": {
+      "passes": 82494,
+      "fails": 534179,
+      "value": 0.1337726801724739
+    },
+    "http_req_duration{expected_response:true}": {
+      "p(95)": 24.01245609999995,
+      "p(99)": 209.01302545999994,
+      "max": 1076.215347,
+      "avg": 15.378440977000261,
+      "min": 1.190268,
+      "med": 6.500303
+    },
+    "business_operations": {
+      "rate": 112.37895197073249,
+      "count": 205675,
+      "thresholds": {
+        "count>0": false
+      }
+    },
+    "vus_max": {
+      "value": 5,
+      "min": 5,
+      "max": 5
+    },
+    "iteration_duration": {
+      "min": 2.15404,
+      "med": 11.688303,
+      "p(95)": 212.88821839999974,
+      "p(99)": 544.3184092200004,
+      "max": 1178.757261,
+      "avg": 43.91992194251788
+    },
+    "iterations": {
+      "count": 206235,
+      "rate": 112.68493088457039
+    },
+    "dropped_iterations": {
+      "rate": 0,
+      "count": 0,
+      "thresholds": {
+        "count==0": false
+      }
+    },
+    "http_reqs": {
+      "rate": 336.94452630921364,
+      "count": 616673
+    },
+    "business_duration": {
+      "avg": 43.90954493660145,
+      "min": 2,
+      "med": 12,
+      "p(95)": 213,
+      "p(99)": 544,
+      "max": 1179
+    },
+    "unexpected_failures": {
+      "passes": 560,
+      "fails": 616113,
+      "thresholds": {
+        "rate==0": true
+      },
+      "value": 0.0009080987816881881
+    },
+    "http_req_receiving": {
+      "min": 0.007692,
+      "med": 0.037526,
+      "p(95)": 0.084126,
+      "p(99)": 0.16131760000000056,
+      "max": 24.80416,
+      "avg": 0.0460305640915039
+    },
+    "checks": {
+      "passes": 780029,
+      "fails": 560,
+      "thresholds": {
+        "rate==1": true
+      },
+      "value": 0.9992825930162992
+    }
+  },
+  "strictZeroUnexpectedErrorsMet": false,
+  "invariants": {
+    "checkedProducts": 100,
+    "duplicateCharges": 0,
+    "invalidOrders": 0,
+    "activity": {
+      "order_count": 81934,
+      "latest_order_at": "2026-12-01T19:57:21.378Z",
+      "latest_charge_at": "2026-12-01T19:57:21.409Z",
+      "session_count": 5,
+      "first_session_at": "2026-12-01T19:26:57.286Z",
+      "last_session_at": "2026-12-01T19:27:21.290Z"
+    },
+    "secondsFromLastSessionCreationToLatestOrder": 1800.088
+  },
+  "timestampNote": "The native pg client formats timestamp-without-time-zone columns using its local timezone. Relative spans between these fields are comparable; these activity strings are not asserted as canonical UTC event times.",
+  "diagnostics": {
+    "samples": 1828,
+    "maxDatabaseBackends": 8,
+    "maxWaitingLocks": 0,
+    "maxLoadAverage1m": 4.03,
+    "minimumHostFreeMemoryBytes": 5300162560,
+    "first": {
+      "at": "2026-12-02T02:26:51.276Z",
+      "loadAverage": [2.24, 0.73, 0.26],
+      "freeMemoryBytes": 8298827776,
+      "database": {
+        "numbackends": 2,
+        "xact_commit": "189",
+        "xact_rollback": "0",
+        "deadlocks": "0",
+        "blks_read": "66",
+        "blks_hit": "30081",
+        "temp_bytes": "0"
+      },
+      "waits": [
+        {
+          "state": "active",
+          "wait_event_type": null,
+          "wait_event": null,
+          "connections": 1
+        },
+        {
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "connections": 1
+        }
+      ],
+      "locks": {
+        "waiting": 0
+      },
+      "settings": {
+        "max_connections": "100"
+      }
+    },
+    "last": {
+      "at": "2026-12-02T02:57:23.886Z",
+      "loadAverage": [1.8, 2.18, 1.81],
+      "freeMemoryBytes": 7295115264,
+      "database": {
+        "numbackends": 6,
+        "xact_commit": "3539166",
+        "xact_rollback": "20876",
+        "deadlocks": "0",
+        "blks_read": "88366",
+        "blks_hit": "58730521",
+        "temp_bytes": "0"
+      },
+      "waits": [
+        {
+          "state": "active",
+          "wait_event_type": null,
+          "wait_event": null,
+          "connections": 1
+        },
+        {
+          "state": "idle",
+          "wait_event_type": "Client",
+          "wait_event": "ClientRead",
+          "connections": 5
+        }
+      ],
+      "locks": {
+        "waiting": 0
+      },
+      "settings": {
+        "max_connections": "100"
+      }
+    }
+  }
+}

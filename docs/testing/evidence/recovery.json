@@ -1,0 +1,16 @@
+{
+  "revision": "9fb51766ea2c5bbb621a02a34e54c8c073a2bac4",
+  "workflowRun": 46797518056,
+  "results": [
+    {
+      "service": "api",
+      "outageObserved": true,
+      "committedOrderPreserved": true
+    },
+    {
+      "service": "postgres",
+      "outageObserved": true,
+      "committedOrderPreserved": true
+    }
+  ]
+}
