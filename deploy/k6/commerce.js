@@ -2,6 +2,7 @@ import { check, fail } from 'k6';
 import http from 'k6/http';
 import { Counter, Rate, Trend } from 'k6/metrics';
 import exec from 'k6/execution';
+import encoding from 'k6/encoding';
 const fixture = JSON.parse(
   open(__ENV.SHOPVN_PERF_DATA ?? '../../test-output/performance/dataset.json'),
 );
@@ -65,10 +66,18 @@ export const options = {
     unexpected_failures: ['rate==0'],
     dropped_iterations: ['count==0'],
     business_operations: ['count>0'],
+    ...(workload === 'mixed'
+      ? {
+          'business_operations{workload:checkout}': ['count>0'],
+          'business_operations{workload:payment}': ['count>0'],
+        }
+      : {}),
   },
   // Expected 409/422 business refusals are measured separately; network/5xx failures always fail checks.
 };
 let token;
+let refreshToken;
+let tokenDeadline = 0;
 let diagnostics = 0;
 const params = (name) => ({
   headers: {
@@ -104,9 +113,45 @@ function authenticate() {
   const account = fixture.users[(exec.vu.idInTest - 1) % maxUsers];
   const response = request('POST', '/api/auth/login', account, 'auth', [201]);
   if (response.status !== 201) return false;
-  token = response.json('data.accessToken');
-  if (typeof token !== 'string') fail('Login response missing access token');
+  rememberSession(response);
   return true;
+}
+function rememberSession(response) {
+  token = response.json('data.accessToken');
+  refreshToken = response.json('data.refreshToken');
+  if (typeof token !== 'string' || typeof refreshToken !== 'string')
+    fail('Session response missing tokens');
+  const claims = JSON.parse(
+    encoding.b64decode(token.split('.')[1], 'rawurl', 's'),
+  );
+  if (!Number.isFinite(claims.exp)) fail('Access token missing expiry');
+  tokenDeadline = claims.exp * 1000 - 30000;
+}
+function ensureSession() {
+  if (!token) return authenticate();
+  if (Date.now() < tokenDeadline) return true;
+  const response = request(
+    'POST',
+    '/api/auth/refresh',
+    { refreshToken },
+    'refresh',
+    [201],
+  );
+  if (response.status !== 201) return false;
+  rememberSession(response);
+  return true;
+}
+export function setup() {
+  if (workload === 'payment' || workload === 'mixed') {
+    const response = request(
+      'GET',
+      '/api/payments/methods',
+      undefined,
+      'setup',
+    );
+    if (response.status !== 200 || response.json('mockEnabled') !== true)
+      fail('Enable the signed simulator on the disposable benchmark stack');
+  }
 }
 function clearCart() {
   const response = request(
@@ -243,7 +288,7 @@ export default function () {
   } else if (selected === 'auth') {
     success = authenticate();
   } else {
-    if (!token && !authenticate()) return;
+    if (!ensureSession()) return;
     if (selected === 'cart') {
       if (!clearCart()) return;
       const response = request(

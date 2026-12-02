@@ -38,7 +38,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run db:generate
-      - run: npx nx run-many -t build -p @e-commerce-platform/database @e-commerce-platform/api-contracts @e-commerce-platform/api-common @e-commerce-platform/types @e-commerce-platform/utils
       - run: npm run test:mutation
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

@@ -31,7 +31,7 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "test:properties": "nx test @e-commerce-platform/api --runInBand --testPathPatterns=invariants --skip-nx-cache",
-    "test:mutation": "stryker run",
+    "test:mutation": "nx run-many -t build -p @e-commerce-platform/database @e-commerce-platform/api-contracts @e-commerce-platform/api-common @e-commerce-platform/types @e-commerce-platform/utils && stryker run",
     "test:security": "node tools/quality/dependency-audit.mjs",
     "perf:prepare": "node deploy/quality/performance-data.mjs",
     "perf:verify": "node deploy/quality/performance-invariants.mjs",
