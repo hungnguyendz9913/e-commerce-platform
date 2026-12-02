@@ -1,5 +1,7 @@
 - [x] Inspect the final repetition failure and verify the affected installed library.
 - [x] Validate the proposal and runtime spec delta before changing dependencies.
 - [x] Pin the corrected browser runtime and inspect the lockfile scope.
+- [x] Inspect the distinct no-navigation category click from the updated repetition gate.
+- [ ] Use document navigation for catalog filter links while preserving query and business checks.
 - [ ] Verify package/bundle versions, case inventory, types, HTTP contracts and complete CI.
 - [ ] Update actual evidence, archive the change and finish the reviewable PR without merging.
