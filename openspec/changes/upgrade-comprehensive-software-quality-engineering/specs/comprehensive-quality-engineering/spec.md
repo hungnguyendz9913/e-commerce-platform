@@ -1,3 +1,7 @@
+## Purpose
+
+Provide reproducible quality evidence and progressively enforced verification of ShopVN's business invariants, customer journeys, security, accessibility, recovery and measured operating limits.
+
 ## ADDED Requirements
 
 ### Requirement: Reproducible quality evidence
