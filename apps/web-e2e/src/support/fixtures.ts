@@ -79,7 +79,10 @@ export async function login(page: Page, account: Account) {
 
 export async function selectCatalogCategory(page: Page, name: string) {
   const toggle = page.getByRole('button', { name: 'Lọc', exact: true });
-  if (await toggle.isVisible()) {
+  // Choose the layout from the configured viewport, then wait for its control.
+  // isVisible() can observe an intermediate streamed page before filters mount.
+  if ((page.viewportSize()?.width ?? 1280) < 768) {
+    await expect(toggle).toBeVisible();
     await toggle.click();
     await page.locator('#mobile-catalog-filters').getByRole('link', { name, exact: true }).click();
     return;
