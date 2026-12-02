@@ -38,6 +38,15 @@ try {
     WHERE total_amount <> subtotal_amount - discount_amount + shipping_fee + tax_amount OR total_amount < 0`);
   if (invalidOrders.length)
     throw new Error('Order amount conservation violated');
+  const {
+    rows: [activity],
+  } = await db.query(`SELECT
+    (SELECT count(*)::int FROM orders) AS order_count,
+    (SELECT max(created_at) FROM orders) AS latest_order_at,
+    (SELECT max(created_at) FROM payment_transactions WHERE transaction_type='charge') AS latest_charge_at,
+    (SELECT count(*)::int FROM sessions) AS session_count,
+    (SELECT min(created_at) FROM sessions) AS first_session_at,
+    (SELECT max(created_at) FROM sessions) AS last_session_at`);
   const { rows: diagnostics } =
     await db.query(`SELECT state,wait_event_type,wait_event,count(*)::int AS connections
     FROM pg_stat_activity WHERE datname=current_database() GROUP BY state,wait_event_type,wait_event`);
@@ -45,7 +54,13 @@ try {
   await writeFile(
     'test-output/performance/invariants.json',
     JSON.stringify(
-      { inventory: rows, duplicateCharges, invalidOrders, diagnostics },
+      {
+        inventory: rows,
+        duplicateCharges,
+        invalidOrders,
+        activity,
+        diagnostics,
+      },
       null,
       2,
     ),
