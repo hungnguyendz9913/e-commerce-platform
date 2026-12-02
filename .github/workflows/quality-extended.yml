@@ -85,7 +85,13 @@ jobs:
       - name: Measure commerce workloads and committed invariants
         run: |
           node deploy/quality/performance-diagnostics.mjs & diagnostics_pid=$!
-          docker stats --format '{{json .}}' > test-output/performance/container-resources.jsonl & resources_pid=$!
+          # Non-streaming samples avoid terminal cursor escape sequences in JSONL artifacts.
+          (
+            while true; do
+              docker stats --no-stream --format '{{json .}}'
+              sleep 1
+            done
+          ) > test-output/performance/container-resources.jsonl & resources_pid=$!
           trap 'kill "$diagnostics_pid" "$resources_pid" 2>/dev/null || true' EXIT
           # Soak is one mixed workload; eight 30-minute runs would exceed the bounded job.
           workloads='browse search auth cart checkout flash payment mixed'
