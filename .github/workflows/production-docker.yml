@@ -156,7 +156,7 @@ jobs:
             --env CI=true --env BASE_URL --env NX_DAEMON --env NX_NO_CLOUD \
             --env NX_WORKSPACE_DATA_DIRECTORY=/tmp/shopvn-browser-nx \
             "mcr.microsoft.com/playwright:v${playwright_version}-noble" npm run e2e
-      - name: Repeat navigation regressions across all five browser projects
+      - name: Repeat navigation and accessibility regressions across all five browser projects
         run: |
           playwright_version="$(node -p 'require("@playwright/test/package.json").version')"
           docker run --rm --init --network host --ipc=host \
@@ -165,7 +165,7 @@ jobs:
             --env SHOPVN_E2E_REPORT_DIR=/work/apps/web-e2e/test-output/playwright-reliability \
             "mcr.microsoft.com/playwright:v${playwright_version}-noble" \
             npx playwright test --config apps/web-e2e/playwright.config.ts --repeat-each=3 \
-            --grep 'customer finds a product|a failed payment stays failed|payment result is ready'
+            --grep 'customer finds a product|a failed payment stays failed|payment result is ready|axe WCAG 2.2 AA home|axe authenticated profile'
       - name: Measure storefront catalog latency
         run: |
           mkdir -p test-output/k6
