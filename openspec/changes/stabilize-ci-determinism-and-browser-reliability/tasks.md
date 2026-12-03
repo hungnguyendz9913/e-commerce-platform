@@ -1,15 +1,15 @@
 ## 1. Diagnosis
 
 - [x] Confirm identical PR/main tree and contradictory same-commit CI outcomes; identify both failing tests from job logs.
-- [ ] Validate the proposal, design, and testing-infrastructure delta using `openspec validate stabilize-ci-determinism-and-browser-reliability --strict`.
-- [ ] Inspect retained trace/video/navigation-state artifacts and classify competing navigation; reproduce on disposable production stack.
-- [ ] Record baseline repetitions and controlled timing experiment; distinguish application bug, test setup and runner/runtime issues.
+- [x] Validate the proposal, design, and testing-infrastructure delta using `openspec validate stabilize-ci-determinism-and-browser-reliability --strict`.
+- [x] Inspect retained trace/video/navigation-state artifacts and classify competing navigation; reproduce on disposable production stack.
+- [x] Record baseline repetitions and controlled timing experiment; distinguish application bug, test setup and runner/runtime issues.
 
 ## 2. Implementation
 
-- [ ] Add a failing regression reproducing the demonstrated navigation ordering; preserve real UI interactions and persisted assertions.
+- [x] Add a failing regression reproducing the demonstrated navigation ordering; preserve real UI interactions and persisted assertions.
 - [ ] Correct the smallest evidenced application or fixture synchronization defect and verify affected routes, cart behavior, login and accessibility.
-- [ ] Expand required repetition gate to all authenticated accessibility cases; preserve existing focused tests and separate evidence.
+- [x] Expand required repetition gate to all authenticated accessibility cases; preserve existing focused tests and separate evidence.
 - [ ] Add manual and merge-group production verification entry points and audit runtime pinning; verify merge-group compatibility before enabling queue.
 - [ ] Audit essential PR/main quality parity and protection configuration; document deliberate extended-quality exceptions.
 

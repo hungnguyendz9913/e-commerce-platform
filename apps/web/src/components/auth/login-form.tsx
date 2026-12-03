@@ -195,7 +195,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
           <button
             type="submit"
             disabled={!hydrated || loading}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-blue-400"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-blue-700 disabled:cursor-not-allowed"
           >
             {loading ? <Loader2 className="size-4 animate-spin" /> : null}
             {loading ? "Đang đăng nhập..." : "Đăng nhập"}
