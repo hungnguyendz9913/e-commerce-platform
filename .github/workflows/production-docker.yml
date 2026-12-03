@@ -1,6 +1,9 @@
 name: Production Docker
 on:
   pull_request:
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
   push:
     branches: [main]
 permissions:
@@ -168,7 +171,7 @@ jobs:
             --env SHOPVN_E2E_REPORT_DIR=/work/apps/web-e2e/test-output/playwright-reliability \
             "mcr.microsoft.com/playwright:v${playwright_version}-noble" \
             npx playwright test --config apps/web-e2e/playwright.config.ts --repeat-each=3 \
-            --grep 'customer finds a product|a failed payment stays failed|payment result is ready|axe WCAG 2.2 AA home|axe authenticated profile'
+            --grep 'customer finds a product|a failed payment stays failed|payment result is ready|axe WCAG 2.2 AA home|axe authenticated '
       - name: Measure storefront catalog latency
         run: |
           mkdir -p test-output/k6
