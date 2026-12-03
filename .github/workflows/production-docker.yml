@@ -178,7 +178,7 @@ jobs:
           esac
           docker pull "$PLAYWRIGHT_IMAGE"
           {
-            docker image inspect --format '{{.Id}} {{join .RepoDigests " "}}' "$PLAYWRIGHT_IMAGE"
+            docker image inspect --format '{{.Id}} {{json .RepoDigests}}' "$PLAYWRIGHT_IMAGE"
             docker run --rm --volume "$PWD:/work" --workdir /work "$PLAYWRIGHT_IMAGE" \
               bash -ec 'node --version; npm --version; node tools/quality/browser-runtime.mjs'
           } | tee test-output/browser-runtime.txt
