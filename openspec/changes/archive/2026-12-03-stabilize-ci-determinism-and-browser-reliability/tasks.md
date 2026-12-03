@@ -15,8 +15,8 @@
 
 ## 3. Verification
 
-- [ ] Run focused repetitions (at least 30 per failed case on each of WebKit and Mobile Safari) with zero unexpected results.
-- [ ] Run full production matrix and expanded independent repetition gate twice on the same final candidate tree; retain all actual results.
-- [ ] Run existing quality, PostgreSQL, HTTP, deployment, security and applicable extended quality checks without relaxing requirements.
-- [ ] Publish evidence with commit/tree, runtime versions/digests, counts, logs, limitations and outstanding debt.
-- [ ] Validate strictly, review the completed change, and archive only after verified acceptance; never merge automatically.
+- [x] Run focused repetitions (at least 30 per failed case on each of WebKit and Mobile Safari) with zero unexpected results.
+- [x] Run full production matrix and expanded independent repetition gate twice on the same final candidate tree; retain all actual results.
+- [x] Run existing quality, PostgreSQL, HTTP, deployment, security and applicable extended quality checks without relaxing requirements.
+- [x] Publish evidence with commit/tree, runtime versions/digests, counts, logs, limitations and outstanding debt.
+- [x] Validate strictly, review the completed change, and archive only after verified acceptance; never merge automatically.

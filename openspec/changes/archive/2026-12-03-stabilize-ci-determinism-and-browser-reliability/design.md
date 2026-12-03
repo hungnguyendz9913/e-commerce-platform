@@ -2,7 +2,7 @@
 
 - [Passing main run](https://github.com/hungnguyendz9913/e-commerce-platform/actions/runs/46828613116), [failing same-commit run](https://github.com/hungnguyendz9913/e-commerce-platform/actions/runs/46840746449), [failed job](https://github.com/hungnguyendz9913/e-commerce-platform/actions/runs/46840746449/job/143320563544).
 - `apps/web-e2e/src/accessibility.spec.ts` adds an item, observes the success message, and immediately calls `page.goto(route(purchase.id))`. `apps/web/src/components/commerce/add-to-cart-button.tsx` sets the message and calls `router.refresh()`. A pending refresh or earlier login redirect may compete with the destination navigation. Neither is a proven root cause until traces or a controlled reproduction establish ordering.
-- [Prior investigation](../../../docs/testing/browser-navigation-reliability.md) describes earlier distinct failures and fixes.
+- [Prior investigation](../../../../docs/testing/browser-navigation-reliability.md) describes earlier distinct failures and fixes.
 
 ## Design and implementation sequence
 
