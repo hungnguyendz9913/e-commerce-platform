@@ -63,10 +63,13 @@ async function addProduct(page: Page, product: { id: string; name: string }) {
 
 async function expectPersistedProduct(page: Page, productId: string) {
   const response = await page.request.get('/api/cart');
-  await expect(response).toBeOK();
-  expect(await response.json()).toMatchObject({
-    items: [{ productId, quantity: addedQuantity }],
-  });
+  expect(response.status()).toBe(200);
+  const { items } = (await response.json()) as {
+    items: { productId: string; quantity: number }[];
+  };
+  expect(
+    items.map(({ productId, quantity }) => ({ productId, quantity })),
+  ).toEqual([{ productId, quantity: addedQuantity }]);
 }
 
 type DestinationState = {
@@ -270,6 +273,7 @@ test('keyboard users can move between named login controls with visible focus', 
 }) => {
   await page.goto('/login');
   const email = page.getByLabel('Email', { exact: true });
+  await expect(email).toBeEnabled();
   await email.focus();
   await expect(email).toBeFocused();
   await expect(email).not.toHaveCSS('box-shadow', 'none');

@@ -21,8 +21,8 @@ defaults:
     # Explicit bash enables pipefail so tee cannot hide benchmark or scan failures.
     shell: bash
 concurrency:
-  group: extended-quality-${{ github.ref }}
-  cancel-in-progress: true
+  group: extended-quality-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 env:
   NX_DAEMON: 'false'
   NX_NO_CLOUD: 'true'

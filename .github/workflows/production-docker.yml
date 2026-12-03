@@ -9,8 +9,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: production-docker-${{ github.ref }}
-  cancel-in-progress: true
+  group: production-docker-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 defaults:
   run:
     shell: bash
@@ -190,7 +190,7 @@ jobs:
         run: |
           SHOPVN_E2E_REPORT_DIR=/work/apps/web-e2e/test-output/playwright-reliability \
             bash tools/quality/run-production-browser.sh --repeat-each=3 \
-            --grep 'customer finds a product|a failed payment stays failed|payment result is ready|axe WCAG 2.2 AA (home|public /login)|axe authenticated '
+            --grep 'customer finds a product|a failed payment stays failed|payment result is ready|axe WCAG 2.2 AA (home|public /login)|axe authenticated |keyboard users can move between named login controls'
       - name: Repeat the two incident scenarios on WebKit and Mobile Safari
         if: ${{ !cancelled() && steps.browser_runtime.outcome == 'success' }}
         run: |

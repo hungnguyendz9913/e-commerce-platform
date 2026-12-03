@@ -8,10 +8,10 @@
 ## 2. Implementation
 
 - [x] Add a failing regression reproducing the demonstrated navigation ordering; preserve real UI interactions and persisted assertions.
-- [ ] Correct the smallest evidenced application or fixture synchronization defect and verify affected routes, cart behavior, login and accessibility.
+- [x] Correct the smallest evidenced application or fixture synchronization defect and verify affected routes, cart behavior, login and accessibility.
 - [x] Expand required repetition gate to all authenticated accessibility cases; preserve existing focused tests and separate evidence.
-- [ ] Add manual and merge-group production verification entry points and audit runtime pinning; verify merge-group compatibility before enabling queue.
-- [ ] Audit essential PR/main quality parity and protection configuration; document deliberate extended-quality exceptions.
+- [x] Add manual and merge-group production verification entry points and audit runtime pinning; verify merge-group compatibility before enabling queue.
+- [x] Audit essential PR/main quality parity and protection configuration; document deliberate extended-quality exceptions.
 
 ## 3. Verification
 
