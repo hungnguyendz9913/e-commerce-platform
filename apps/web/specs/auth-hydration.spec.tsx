@@ -23,6 +23,7 @@ it('disables server-rendered login controls until hydration attaches handlers', 
     expect(email.disabled).toBe(true);
     expect(password.disabled).toBe(true);
     expect(submit.disabled).toBe(true);
+    expect(submit.classList.contains('disabled:bg-blue-700')).toBe(true);
 
     render(<LoginForm />, { container, hydrate: true });
     expect(email.disabled).toBe(false);

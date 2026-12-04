@@ -1,6 +1,9 @@
 name: Security analysis
 on:
   pull_request:
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
   push:
     branches: [main]
   schedule:
@@ -9,16 +12,18 @@ permissions:
   contents: read
 jobs:
   dependencies-and-secrets:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '22'
+          node-version-file: '.node-version'
           cache: npm
+      - name: Record checkout and Node runtime
+        run: bash tools/quality/ci-runtime.sh
       - run: npm ci
       - name: Fail on new high or critical production advisories
         run: node tools/quality/dependency-audit.mjs
@@ -26,25 +31,27 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           mkdir -p test-output/security
-          docker run --rm --volume "$PWD:/repo" zricethezav/gitleaks:v8.24.3 \
+          docker run --rm --volume "$PWD:/repo" zricethezav/gitleaks:v8.24.3@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055 \
             git /repo --redact --report-format json --report-path /repo/test-output/security/secrets.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: ${{ !cancelled() }}
         with:
           name: security-fast-reports
-          path: test-output/security/
+          path: |
+            test-output/runtime.txt
+            test-output/security/
   codeql:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
       security-events: write
       actions: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: github/codeql-action/init@bf58c2ac1f8060aa73f1225f461c80391348076a # v4
         with:
           languages: javascript-typescript
           build-mode: none
           queries: security-extended
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@bf58c2ac1f8060aa73f1225f461c80391348076a # v4

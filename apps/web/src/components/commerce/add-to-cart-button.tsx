@@ -50,7 +50,6 @@ export default function AddToCartButton({
     try {
       await addCartItem(productId, quantity);
       setMessage(`Đã thêm ${productName} vào giỏ hàng.`);
-      router.refresh();
     } catch (error) {
       if (error instanceof CommerceApiError && error.status === 401) {
         router.push(`/login?redirectTo=${encodeURIComponent(redirectTo)}`);

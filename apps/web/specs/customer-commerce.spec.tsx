@@ -184,7 +184,7 @@ describe("add-to-cart entry point", () => {
     global.fetch = jest.fn();
   });
 
-  it("adds an in-stock product for an authenticated customer", async () => {
+  it("adds an in-stock product without starting another navigation", async () => {
     (global.fetch as jest.Mock)
       .mockResolvedValueOnce({
         ok: true,
@@ -209,7 +209,9 @@ describe("add-to-cart entry point", () => {
     fireEvent.click(screen.getByRole("button", { name: "Thêm vào giỏ" }));
 
     expect(await screen.findByText("Đã thêm Tai nghe vào giỏ hàng.")).toBeTruthy();
-    expect(refresh).toHaveBeenCalled();
+    expect(global.fetch).toHaveBeenNthCalledWith(2, "/api/cart", expect.anything());
+    expect(push).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
   });
 
   it("redirects guests to login with a safe redirect target", async () => {
